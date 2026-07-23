@@ -16,7 +16,7 @@ public class SecurityFilterConfig {
         http
                 .csrf(csrf -> csrf.disable())
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/api/users/**", "/h2-console/**").permitAll()
+                .requestMatchers("/", "/auth.html", "/api/users/**", "/h2-console/**").permitAll()
                         .anyRequest().authenticated()
                 )
                 .headers(headers -> headers.frameOptions(frame -> frame.disable()))

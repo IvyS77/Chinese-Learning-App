@@ -25,7 +25,7 @@ public class SignupRequest {
     public String getPassword() {
         return password;
     }
-
+    
     public String getDisplayName() {
         return displayName;
     }
