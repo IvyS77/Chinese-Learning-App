@@ -10,4 +10,14 @@ public class PageController {
     public String home() {
         return "forward:/auth.html";
     }
+
+    @GetMapping("/add-words")
+    public String addWords() {
+        return "forward:/add-words.html";
+    }
+
+    @GetMapping("/view-words")
+    public String viewWords() {
+        return "forward:/view-words.html";
+    }
 }
