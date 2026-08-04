@@ -8,7 +8,12 @@ public class PageController {
 
     @GetMapping("/")
     public String home() {
-        return "forward:/auth.html";
+        return "forward:/index.html";
+    }
+
+    @GetMapping("/home")
+    public String dashboard() {
+        return "forward:/home.html";
     }
 
     @GetMapping("/add-words")
@@ -19,5 +24,30 @@ public class PageController {
     @GetMapping("/view-words")
     public String viewWords() {
         return "forward:/view-words.html";
+    }
+
+    @GetMapping("/profile")
+    public String profile() {
+        return "forward:/profile.html";
+    }
+
+    @GetMapping("/dashboard")
+    public String dashboardOld() {
+        return "forward:/home.html";
+    }
+
+    @GetMapping("/categories")
+    public String categories() {
+        return "forward:/categories.html";
+    }
+
+    @GetMapping("/word-detail")
+    public String wordDetail() {
+        return "forward:/word-detail.html";
+    }
+
+    @GetMapping("/practice")
+    public String practice() {
+        return "forward:/practice.html";
     }
 }
