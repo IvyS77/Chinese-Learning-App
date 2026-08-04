@@ -3,397 +3,372 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>View Words - ChineseLearn</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" rel="stylesheet">
+    <title>Shuō — Vocabulary</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Noto+Serif+SC:wght@500;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <style>
         :root {
-            --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --paper: #FAF6EF;
+            --paper-dim: #F2ECE0;
+            --ink: #2B2A28;
+            --ink-soft: #6B6660;
+            --jade: #4A7A6D;
+            --jade-deep: #35594F;
+            --seal: #C1442B;
+            --seal-soft: #E8C4B8;
+            --gold: #D4A94F;
+            --line: #E3DCCB;
+            --white: #FFFFFF;
         }
 
         * {
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
         }
 
         body {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            min-height: 100vh;
-            padding: 40px 20px;
-        }
-
-        .container-max {
-            max-width: 1200px;
-            margin: 0 auto;
+            font-family: 'Inter', sans-serif;
+            background: #EAE4D6;
+            color: var(--ink);
+            padding-bottom: 80px;
         }
 
         .header {
-            text-align: center;
-            color: white;
-            margin-bottom: 40px;
+            background: var(--paper);
+            border-bottom: 1px solid var(--line);
+            padding: 16px 20px;
+            position: sticky;
+            top: 0;
+            z-index: 10;
         }
 
-        .header-icon {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            width: 80px;
-            height: 80px;
-            background: rgba(255, 255, 255, 0.15);
-            border-radius: 16px;
-            margin-bottom: 20px;
-            backdrop-filter: blur(10px);
-        }
-
-        .header-icon i {
-            font-size: 40px;
-            color: white;
-        }
-
-        .header h1 {
-            font-size: 36px;
-            font-weight: 700;
-            margin: 0 0 8px;
-        }
-
-        .header p {
-            font-size: 16px;
-            opacity: 0.9;
-            margin: 0;
-        }
-
-        .card {
-            border: none;
-            border-radius: 16px;
-            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
-            overflow: hidden;
-            margin-bottom: 24px;
-        }
-
-        .card-header {
-            background: white;
-            border: none;
-            padding: 24px;
-            border-bottom: 1px solid #e0e0e0;
+        .header-content {
+            max-width: 420px;
+            margin: 0 auto;
             display: flex;
             justify-content: space-between;
             align-items: center;
-            flex-wrap: wrap;
-            gap: 12px;
         }
 
-        .card-header h2 {
-            font-size: 20px;
-            font-weight: 700;
-            color: #1a1a1a;
-            margin: 0;
-            display: flex;
-            align-items: center;
-            gap: 10px;
+        .logo-small {
+            font-family: 'Fraunces', serif;
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--jade);
         }
 
         .search-box {
-            display: flex;
-            gap: 8px;
-            align-items: center;
+            flex: 1;
+            margin: 0 16px;
+            position: relative;
         }
 
         .search-input {
-            border: 1.5px solid #e0e0e0;
-            border-radius: 8px;
-            padding: 8px 12px;
-            font-size: 14px;
-            width: 200px;
-            transition: all 0.3s ease;
+            width: 100%;
+            padding: 8px 12px 8px 32px;
+            border: 1.5px solid var(--line);
+            border-radius: 100px;
+            font-size: 13px;
+            background: var(--white);
+            font-family: 'Inter', sans-serif;
+            transition: all 0.2s ease;
         }
 
         .search-input:focus {
-            border-color: #667eea;
-            box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.1);
+            outline: none;
+            border-color: var(--jade);
+            box-shadow: 0 0 0 3px rgba(74, 122, 109, 0.1);
         }
 
-        .card-body {
-            padding: 32px;
-            background: white;
-        }
-
-        .words-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-            gap: 12px;
-            margin-bottom: 24px;
-        }
-
-        .word-card {
-            background: linear-gradient(135deg, #f5f7fa 0%, #f0f3f7 100%);
-            border: 1px solid #e0e0e0;
-            border-radius: 8px;
-            padding: 16px;
-            text-align: center;
-            transition: all 0.3s ease;
-            position: relative;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            min-height: 80px;
-        }
-
-        .word-card:hover {
-            transform: translateY(-4px);
-            box-shadow: 0 8px 16px rgba(102, 126, 234, 0.15);
-            border-color: #667eea;
-        }
-
-        .word-text {
-            font-weight: 600;
-            color: #1a1a1a;
-            font-size: 16px;
-            word-break: break-word;
-            margin-bottom: 8px;
-        }
-
-        .word-date {
-            font-size: 11px;
-            color: #999;
-            margin-top: 4px;
-        }
-
-        .word-delete {
+        .search-icon {
             position: absolute;
-            top: 4px;
-            right: 4px;
-            background: #ffebee;
-            border: none;
-            border-radius: 4px;
-            padding: 4px 8px;
-            cursor: pointer;
-            opacity: 0;
-            transition: opacity 0.3s ease;
-            color: #c62828;
-            font-size: 12px;
-        }
-
-        .word-card:hover .word-delete {
-            opacity: 1;
-        }
-
-        .empty-state {
-            text-align: center;
-            padding: 60px 20px;
-        }
-
-        .empty-icon {
-            font-size: 64px;
-            color: #ddd;
-            margin-bottom: 16px;
-        }
-
-        .empty-text {
-            color: #999;
-            font-size: 16px;
-            margin-bottom: 24px;
-        }
-
-        .btn-primary {
-            background: var(--primary-gradient);
-            border: none;
-            padding: 10px 20px;
-            font-weight: 600;
-            border-radius: 8px;
+            left: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            opacity: 0.4;
             font-size: 14px;
-            transition: all 0.3s ease;
-            color: white;
-            text-decoration: none;
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
         }
 
-        .btn-primary:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 8px 16px rgba(102, 126, 234, 0.3);
-            color: white;
-            text-decoration: none;
+        .container {
+            max-width: 420px;
+            margin: 0 auto;
+            padding: 20px 16px;
         }
 
-        .nav-link {
-            color: white;
-            padding: 10px 16px;
-            border-radius: 6px;
-            transition: all 0.3s ease;
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-        }
-
-        .nav-link:hover {
-            background: rgba(255, 255, 255, 0.1);
-        }
-
-        .nav-link i {
-            font-size: 18px;
-        }
-
-        .stats-bar {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            border-radius: 8px;
-            padding: 20px;
-            color: white;
+        .vocab-header {
             margin-bottom: 24px;
+        }
+
+        .vocab-title {
+            font-family: 'Fraunces', serif;
+            font-size: 26px;
+            margin-bottom: 4px;
+        }
+
+        .vocab-sub {
+            font-size: 13px;
+            color: var(--ink-soft);
             display: flex;
-            justify-content: space-around;
-            align-items: center;
-            flex-wrap: wrap;
             gap: 16px;
         }
 
         .stat-item {
-            text-align: center;
+            display: flex;
+            align-items: center;
+            gap: 4px;
         }
 
-        .stat-number {
-            font-size: 28px;
+        .stat-num {
+            font-weight: 600;
+            color: var(--jade);
+        }
+
+        .section-label {
+            font-size: 11px;
             font-weight: 700;
+            color: var(--ink-soft);
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            margin: 20px 0 12px;
+            display: block;
         }
 
-        .stat-label {
-            font-size: 12px;
-            opacity: 0.9;
-            margin-top: 4px;
+        .vocab-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
         }
 
-        .alert {
-            border: none;
-            border-radius: 8px;
-            padding: 14px 16px;
-            font-size: 14px;
-            margin-bottom: 20px;
-            border-left: 4px solid;
+        .vocab-card {
+            background: var(--white);
+            border: 1px solid var(--line);
+            border-radius: 14px;
+            padding: 12px 14px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            cursor: pointer;
+            transition: all 0.2s ease;
         }
 
-        .alert-info {
-            background: #e3f2fd;
-            color: #1565c0;
-            border-left-color: #1e88e5;
+        .vocab-card:hover {
+            border-color: var(--jade);
+            box-shadow: 0 4px 12px rgba(74, 122, 109, 0.1);
+            transform: translateY(-2px);
         }
 
-        .loading {
+        .vocab-char {
+            width: 48px;
+            flex-shrink: 0;
             text-align: center;
-            padding: 40px;
         }
 
-        .spinner-border {
-            color: #667eea;
+        .hanzi-display {
+            font-family: 'Noto Serif SC', serif;
+            font-size: 22px;
+            font-weight: 600;
+            color: var(--seal);
+            display: block;
         }
 
-        @media (max-width: 768px) {
-            .header h1 {
-                font-size: 28px;
+        .pinyin-display {
+            font-size: 10px;
+            color: var(--jade);
+            margin-top: 2px;
+            letter-spacing: 0.02em;
+        }
+
+        .vocab-info {
+            flex: 1;
+        }
+
+        .vocab-meaning {
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--ink);
+            margin-bottom: 2px;
+        }
+
+        .vocab-trans {
+            font-size: 11px;
+            color: var(--ink-soft);
+            font-style: italic;
+        }
+
+        .vocab-actions {
+            display: flex;
+            gap: 8px;
+            opacity: 0;
+            transition: opacity 0.2s ease;
+        }
+
+        .vocab-card:hover .vocab-actions {
+            opacity: 1;
+        }
+
+        .action-btn {
+            background: transparent;
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            padding: 6px 8px;
+            font-size: 11px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            color: var(--ink-soft);
+            flex-shrink: 0;
+        }
+
+        .action-btn:hover {
+            border-color: var(--seal);
+            color: var(--seal);
+            background: rgba(193, 68, 43, 0.05);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            opacity: 0.5;
+        }
+
+        .empty-icon {
+            font-size: 48px;
+            margin-bottom: 12px;
+        }
+
+        .empty-text {
+            font-family: 'Fraunces', serif;
+            font-size: 16px;
+            color: var(--ink-soft);
+        }
+
+        .loading-state {
+            text-align: center;
+            padding: 40px 20px;
+        }
+
+        .spinner {
+            display: inline-block;
+            width: 24px;
+            height: 24px;
+            border: 3px solid var(--line);
+            border-top-color: var(--jade);
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: rgba(250, 246, 239, 0.95);
+            backdrop-filter: blur(8px);
+            border-top: 1px solid var(--line);
+            display: flex;
+            justify-content: space-around;
+            padding: 8px 0 16px;
+            max-width: 420px;
+            margin: 0 auto;
+        }
+
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            cursor: pointer;
+            opacity: 0.45;
+            transition: opacity 0.2s ease;
+            text-decoration: none;
+            color: var(--ink);
+            font-size: 10px;
+            font-weight: 600;
+            letter-spacing: 0.02em;
+        }
+
+        .nav-item.active {
+            opacity: 1;
+            color: var(--jade);
+        }
+
+        .nav-icon {
+            font-size: 20px;
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                padding: 16px 12px;
             }
 
-            .card-header {
-                flex-direction: column;
-                align-items: flex-start;
-            }
-
-            .search-box {
-                width: 100%;
-            }
-
-            .search-input {
-                width: 100%;
-            }
-
-            .words-grid {
-                grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
-            }
-
-            .stats-bar {
-                flex-direction: column;
-                gap: 12px;
+            .vocab-title {
+                font-size: 22px;
             }
         }
     </style>
 </head>
 <body>
-<div class="container-max">
-    <!-- Header -->
-    <div class="header">
-        <div class="header-icon">
-            <i class="bi bi-list-check"></i>
-        </div>
-        <h1>Your Vocabulary</h1>
-        <p>All words you've added to your learning list</p>
-    </div>
 
-    <!-- Navigation -->
-    <div style="margin-bottom: 30px; text-align: center;">
-        <a href="add-words" class="nav-link">
-            <i class="bi bi-plus-circle"></i> Add More Words
-        </a>
-    </div>
-
-    <!-- Main Card -->
-    <div class="card">
-        <div class="card-header">
-            <h2><i class="bi bi-book"></i> Words Library</h2>
-            <div class="search-box">
-                <input type="text" class="search-input" id="searchInput" placeholder="Search words...">
-                <span id="searchCount" style="color: #999; font-size: 14px;"></span>
-            </div>
-        </div>
-
-        <div class="card-body">
-            <!-- Stats Bar -->
-            <div class="stats-bar">
-                <div class="stat-item">
-                    <div class="stat-number" id="totalWords">0</div>
-                    <div class="stat-label">Total Words</div>
-                </div>
-                <div class="stat-item">
-                    <div class="stat-number" id="displayCount">0</div>
-                    <div class="stat-label">Displayed</div>
-                </div>
-            </div>
-
-            <!-- Alert -->
-            <div id="alertContainer"></div>
-
-            <!-- Loading State -->
-            <div id="loadingState" class="loading">
-                <div class="spinner-border" role="status">
-                    <span class="visually-hidden">Loading...</span>
-                </div>
-                <p style="margin-top: 16px; color: #667eea;">Loading words...</p>
-            </div>
-
-            <!-- Words Grid -->
-            <div id="wordsGrid" class="words-grid" style="display: none;"></div>
-
-            <!-- Empty State -->
-            <div id="emptyState" style="display: none;">
-                <div class="empty-state">
-                    <div class="empty-icon">📚</div>
-                    <p class="empty-text">No words in your vocabulary yet</p>
-                    <a href="add-words" class="btn btn-primary">
-                        <i class="bi bi-plus-circle"></i> Add Your First Words
-                    </a>
-                </div>
-            </div>
+<div class="header">
+    <div class="header-content">
+        <div class="logo-small">Shuō</div>
+        <div class="search-box">
+            <div class="search-icon">🔍</div>
+            <input type="text" class="search-input" id="searchInput" placeholder="Search words...">
         </div>
     </div>
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
-<script>
-    const wordsGrid = document.getElementById('wordsGrid');
-    const emptyState = document.getElementById('emptyState');
-    const loadingState = document.getElementById('loadingState');
-    const totalWordsEl = document.getElementById('totalWords');
-    const displayCountEl = document.getElementById('displayCount');
-    const searchInput = document.getElementById('searchInput');
-    const searchCount = document.getElementById('searchCount');
-    const alertContainer = document.getElementById('alertContainer');
+<div class="container">
+    <div class="vocab-header">
+        <div class="vocab-title">Your vocabulary</div>
+        <div class="vocab-sub">
+            <div class="stat-item">
+                <span>📚</span>
+                <span id="totalCount" class="stat-num">0</span>
+                <span>words</span>
+            </div>
+        </div>
+    </div>
 
+    <span class="section-label">Words you've learned</span>
+
+    <div id="loadingState" class="loading-state">
+        <div class="spinner"></div>
+    </div>
+
+    <div id="emptyState" class="empty-state" style="display: none;">
+        <div class="empty-icon">📖</div>
+        <div class="empty-text">Start adding words to build your vocabulary</div>
+    </div>
+
+    <div id="vocabList" class="vocab-list" style="display: none;"></div>
+</div>
+
+<div class="bottom-nav">
+    <a href="/home" class="nav-item">
+        <div class="nav-icon">🏠</div>
+        <span>Home</span>
+    </a>
+    <a href="/practice" class="nav-item">
+        <div class="nav-icon">💬</div>
+        <span>Speak</span>
+    </a>
+    <a href="/view-words" class="nav-item active">
+        <div class="nav-icon">📚</div>
+        <span>Vocab</span>
+    </a>
+    <a href="/profile" class="nav-item">
+        <div class="nav-icon">👤</div>
+        <span>Profile</span>
+    </a>
+</div>
+
+<script>
     let allWords = [];
 
     async function loadWords() {
@@ -401,54 +376,55 @@
             const response = await fetch('/api/words/all');
             const data = await response.json();
 
-            if (data.success) {
-                allWords = data.words || [];
-                totalWordsEl.textContent = data.totalCount;
+            if (data.success && data.words) {
+                allWords = data.words;
+                document.getElementById('totalCount').textContent = data.totalCount || 0;
                 renderWords(allWords);
-                loadingState.style.display = 'none';
             } else {
-                showAlert('Error loading words', 'danger');
-                loadingState.style.display = 'none';
-                emptyState.style.display = 'block';
+                showEmpty();
             }
         } catch (error) {
-            showAlert('Error: ' + error.message, 'danger');
-            loadingState.style.display = 'none';
-            emptyState.style.display = 'block';
+            console.error('Error loading words:', error);
+            showEmpty();
         }
+        document.getElementById('loadingState').style.display = 'none';
     }
 
     function renderWords(words) {
-        wordsGrid.innerHTML = '';
+        const listContainer = document.getElementById('vocabList');
 
         if (words.length === 0) {
-            wordsGrid.style.display = 'none';
-            emptyState.style.display = 'block';
-            displayCountEl.textContent = '0';
+            showEmpty();
             return;
         }
 
-        wordsGrid.style.display = 'grid';
-        emptyState.style.display = 'none';
-        displayCountEl.textContent = words.length;
+        listContainer.innerHTML = '';
+        listContainer.style.display = 'flex';
 
         words.forEach(word => {
             const card = document.createElement('div');
-            card.className = 'word-card';
-
-            const createdDate = new Date(word.createdAt);
-            const formattedDate = createdDate.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
-
+            card.className = 'vocab-card';
             card.innerHTML = `
-                <button class="word-delete" onclick="deleteWord(${word.id}, '${word.word}')">
-                    <i class="bi bi-trash"></i> Delete
-                </button>
-                <div class="word-text">${escapeHtml(word.word)}</div>
-                <div class="word-date">${formattedDate}</div>
+                <div class="vocab-char">
+                    <span class="hanzi-display">${escapeHtml(word.word)}</span>
+                    <span class="pinyin-display">${word.pinyin ? escapeHtml(word.pinyin) : '—'}</span>
+                </div>
+                <div class="vocab-info">
+                    <div class="vocab-meaning">${escapeHtml(word.word)}</div>
+                    <div class="vocab-trans">${word.definition || 'No definition yet'}</div>
+                </div>
+                <div class="vocab-actions">
+                    <button class="action-btn" onclick="copyWord('${escapeHtml(word.word)}')">Copy</button>
+                    <button class="action-btn" onclick="deleteWord(${word.id})">Delete</button>
+                </div>
             `;
-
-            wordsGrid.appendChild(card);
+            listContainer.appendChild(card);
         });
+    }
+
+    function showEmpty() {
+        document.getElementById('vocabList').style.display = 'none';
+        document.getElementById('emptyState').style.display = 'block';
     }
 
     function escapeHtml(text) {
@@ -457,58 +433,52 @@
         return div.innerHTML;
     }
 
-    function showAlert(message, type) {
-        const alert = document.createElement('div');
-        alert.className = `alert alert-${type}`;
-        alert.role = 'alert';
-        alert.innerHTML = `<i class="bi bi-${type === 'success' ? 'check-circle' : 'exclamation-circle'}"></i> ${message}`;
-        alertContainer.innerHTML = '';
-        alertContainer.appendChild(alert);
-
-        setTimeout(() => {
-            alert.style.display = 'none';
-        }, 4000);
+    function copyWord(word) {
+        navigator.clipboard.writeText(word);
+        alert('Copied: ' + word);
     }
 
-    async function deleteWord(id, wordText) {
-        if (!confirm(`Delete "${wordText}"?`)) return;
+    async function deleteWord(id) {
+        if (!confirm('Delete this word?')) return;
 
         try {
             const response = await fetch(`/api/words/${id}`, { method: 'DELETE' });
             const data = await response.json();
 
             if (data.success) {
-                showAlert(`✓ "${wordText}" deleted successfully`, 'success');
                 allWords = allWords.filter(w => w.id !== id);
-                totalWordsEl.textContent = data.totalWords;
-                filterAndRender();
-            } else {
-                showAlert('Error deleting word', 'danger');
+                document.getElementById('totalCount').textContent = data.totalWords || 0;
+                renderWords(allWords);
             }
         } catch (error) {
-            showAlert('Error: ' + error.message, 'danger');
+            console.error('Error deleting word:', error);
         }
     }
 
-    function filterAndRender() {
-        const query = searchInput.value.toLowerCase().trim();
+    document.getElementById('searchInput').addEventListener('input', (e) => {
+        const query = e.target.value.toLowerCase().trim();
 
-        const filtered = query
-            ? allWords.filter(w => w.word.toLowerCase().includes(query))
-            : allWords;
+        if (!query) {
+            renderWords(allWords);
+            return;
+        }
+
+        const filtered = allWords.filter(w =>
+            w.word.toLowerCase().includes(query) ||
+            (w.pinyin && w.pinyin.toLowerCase().includes(query)) ||
+            (w.definition && w.definition.toLowerCase().includes(query))
+        );
 
         renderWords(filtered);
+    });
 
-        if (query) {
-            searchCount.textContent = `${filtered.length} results`;
-        } else {
-            searchCount.textContent = '';
-        }
+    // Check if logged in
+    if (!localStorage.getItem('userEmail') && !sessionStorage.getItem('userEmail')) {
+        window.location.href = '/index.html';
     }
-
-    searchInput.addEventListener('input', filterAndRender);
 
     loadWords();
 </script>
+
 </body>
 </html>

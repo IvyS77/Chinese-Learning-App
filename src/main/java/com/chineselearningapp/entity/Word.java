@@ -14,6 +14,9 @@ public class Word {
     @Column(nullable = false, unique = true, length = 255)
     private String word;
 
+    @Column(length = 500)
+    private String pinyin;
+
     @Column(length = 1000)
     private String definition;
 
@@ -45,6 +48,14 @@ public class Word {
 
     public void setWord(String word) {
         this.word = word;
+    }
+
+    public String getPinyin() {
+        return pinyin;
+    }
+
+    public void setPinyin(String pinyin) {
+        this.pinyin = pinyin;
     }
 
     public String getDefinition() {

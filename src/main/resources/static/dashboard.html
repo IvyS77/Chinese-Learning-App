@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Learning Dashboard - ChineseLearn</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        * {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 40px 20px;
+        }
+
+        .container-max {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 40px;
+        }
+
+        .header-icon {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 80px;
+            height: 80px;
+            background: rgba(255, 255, 255, 0.15);
+            border-radius: 16px;
+            margin-bottom: 20px;
+            backdrop-filter: blur(10px);
+        }
+
+        .header-icon i {
+            font-size: 40px;
+            color: white;
+        }
+
+        .header h1 {
+            font-size: 36px;
+            font-weight: 700;
+            margin: 0 0 8px;
+        }
+
+        .header p {
+            font-size: 16px;
+            opacity: 0.9;
+            margin: 0;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .nav-link {
+            color: white;
+            padding: 10px 16px;
+            border-radius: 6px;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            text-decoration: none;
+        }
+
+        .nav-link:hover {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+        }
+
+        .nav-link i {
+            font-size: 18px;
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: 12px;
+            padding: 24px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+        }
+
+        .stat-card-icon {
+            font-size: 32px;
+            margin-bottom: 12px;
+        }
+
+        .stat-card-title {
+            font-size: 14px;
+            color: #999;
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+
+        .stat-card-value {
+            font-size: 36px;
+            font-weight: 700;
+            color: #1a1a1a;
+            margin-bottom: 8px;
+        }
+
+        .stat-card-subtitle {
+            font-size: 12px;
+            color: #bbb;
+        }
+
+        .chart-card {
+            background: white;
+            border-radius: 12px;
+            padding: 24px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            margin-bottom: 30px;
+        }
+
+        .chart-title {
+            font-size: 18px;
+            font-weight: 700;
+            color: #1a1a1a;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .progress-bar-container {
+            margin-bottom: 20px;
+        }
+
+        .progress-label {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+
+        .progress {
+            height: 8px;
+            border-radius: 4px;
+            background: #f0f0f0;
+        }
+
+        .progress-bar {
+            background: var(--primary-gradient);
+            border-radius: 4px;
+            height: 100%;
+        }
+
+        .activity-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .activity-item {
+            padding: 12px 0;
+            border-bottom: 1px solid #f0f0f0;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 14px;
+        }
+
+        .activity-item:last-child {
+            border-bottom: none;
+        }
+
+        .activity-icon {
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            flex-shrink: 0;
+        }
+
+        .activity-icon.add {
+            background: #e8f5e9;
+            color: #43a047;
+        }
+
+        .activity-icon.practice {
+            background: #e3f2fd;
+            color: #1e88e5;
+        }
+
+        .activity-text {
+            flex: 1;
+        }
+
+        .activity-time {
+            font-size: 12px;
+            color: #999;
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 28px;
+            }
+
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .stat-card-value {
+                font-size: 28px;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="container-max">
+    <!-- Header -->
+    <div class="header">
+        <div class="header-icon">
+            <i class="bi bi-graph-up"></i>
+        </div>
+        <h1>Learning Dashboard</h1>
+        <p>Track your progress and learning statistics</p>
+    </div>
+
+    <!-- Navigation -->
+    <div class="nav-links">
+        <a href="profile" class="nav-link">
+            <i class="bi bi-person-circle"></i> Profile
+        </a>
+        <a href="view-words" class="nav-link">
+            <i class="bi bi-book"></i> My Words
+        </a>
+        <a href="practice" class="nav-link">
+            <i class="bi bi-play-circle"></i> Practice
+        </a>
+    </div>
+
+    <!-- Main Stats Grid -->
+    <div class="dashboard-grid">
+        <div class="stat-card">
+            <div class="stat-card-icon">📚</div>
+            <div class="stat-card-title">Total Words</div>
+            <div class="stat-card-value" id="totalWords">0</div>
+            <div class="stat-card-subtitle">words in your library</div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-card-icon">🎯</div>
+            <div class="stat-card-title">Words Mastered</div>
+            <div class="stat-card-value" id="masteredWords">0</div>
+            <div class="stat-card-subtitle">0% of your words</div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-card-icon">🔥</div>
+            <div class="stat-card-title">Learning Streak</div>
+            <div class="stat-card-value" id="streakDays">0</div>
+            <div class="stat-card-subtitle">days in a row</div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-card-icon">⏱️</div>
+            <div class="stat-card-title">Study Time</div>
+            <div class="stat-card-value" id="studyTime">0h</div>
+            <div class="stat-card-subtitle">this month</div>
+        </div>
+    </div>
+
+    <!-- Progress Chart -->
+    <div class="chart-card">
+        <div class="chart-title">
+            <i class="bi bi-graph-up"></i> Learning Progress
+        </div>
+
+        <div class="progress-bar-container">
+            <div class="progress-label">
+                <span>Words Added</span>
+                <span id="progressPercent">0%</span>
+            </div>
+            <div class="progress">
+                <div class="progress-bar" id="progressBar" style="width: 0%"></div>
+            </div>
+        </div>
+
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 16px; margin-top: 20px;">
+            <div>
+                <div style="font-size: 12px; color: #999; margin-bottom: 4px;">This Week</div>
+                <div style="font-size: 24px; font-weight: 700; color: #667eea;" id="weeklyAdds">0</div>
+            </div>
+            <div>
+                <div style="font-size: 12px; color: #999; margin-bottom: 4px;">This Month</div>
+                <div style="font-size: 24px; font-weight: 700; color: #764ba2;" id="monthlyAdds">0</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Activity -->
+    <div class="chart-card">
+        <div class="chart-title">
+            <i class="bi bi-clock-history"></i> Recent Activity
+        </div>
+
+        <ul class="activity-list" id="activityList">
+            <li class="activity-item">
+                <div class="activity-icon add"><i class="bi bi-plus"></i></div>
+                <div class="activity-text">No recent activity yet. Start learning!</div>
+                <div class="activity-time"></div>
+            </li>
+        </ul>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    async function loadDashboard() {
+        try {
+            const response = await fetch('/api/words/count');
+            const data = await response.json();
+
+            const totalWords = data.totalCount || 0;
+
+            document.getElementById('totalWords').textContent = totalWords;
+            document.getElementById('masteredWords').textContent = Math.floor(totalWords * 0.3);
+            document.getElementById('progressPercent').textContent = '30%';
+            document.getElementById('progressBar').style.width = '30%';
+            document.getElementById('weeklyAdds').textContent = Math.floor(totalWords * 0.2);
+            document.getElementById('monthlyAdds').textContent = totalWords;
+
+            // Mock activity data
+            const activityList = document.getElementById('activityList');
+            if (totalWords > 0) {
+                activityList.innerHTML = `
+                    <li class="activity-item">
+                        <div class="activity-icon add"><i class="bi bi-plus"></i></div>
+                        <div class="activity-text">Added ${totalWords} words to your library</div>
+                        <div class="activity-time">Today</div>
+                    </li>
+                    <li class="activity-item">
+                        <div class="activity-icon practice"><i class="bi bi-book"></i></div>
+                        <div class="activity-text">Started learning Chinese</div>
+                        <div class="activity-time">2 days ago</div>
+                    </li>
+                `;
+            }
+        } catch (error) {
+            console.error('Error loading dashboard:', error);
+        }
+    }
+
+    loadDashboard();
+</script>
+</body>
+</html>

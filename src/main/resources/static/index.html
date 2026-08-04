@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shuō — 说 · Master Chinese with AI</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Noto+Serif+SC:wght@500;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --paper: #FAF6EF;
+            --paper-dim: #F2ECE0;
+            --ink: #2B2A28;
+            --ink-soft: #6B6660;
+            --jade: #4A7A6D;
+            --jade-deep: #35594F;
+            --seal: #C1442B;
+            --seal-soft: #E8C4B8;
+            --gold: #D4A94F;
+            --line: #E3DCCB;
+            --white: #FFFFFF;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #EAE4D6 0%, #F2ECE0 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 40px 20px;
+            color: var(--ink);
+        }
+
+        .container {
+            width: 100%;
+            max-width: 420px;
+        }
+
+        .logo-section {
+            text-align: center;
+            margin-bottom: 48px;
+        }
+
+        .logo-mark {
+            width: 72px;
+            height: 72px;
+            background: var(--jade);
+            border-radius: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Noto Serif SC', serif;
+            color: var(--paper);
+            font-size: 42px;
+            font-weight: 700;
+            margin: 0 auto 20px;
+            box-shadow: 0 8px 24px rgba(74, 122, 109, 0.2);
+        }
+
+        .logo-text {
+            font-family: 'Fraunces', serif;
+            font-size: 28px;
+            font-weight: 500;
+            margin-bottom: 8px;
+            letter-spacing: -0.02em;
+        }
+
+        .logo-subtext {
+            font-size: 13px;
+            color: var(--ink-soft);
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+        }
+
+        .card {
+            background: var(--white);
+            border-radius: 24px;
+            border: 1px solid var(--line);
+            padding: 32px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 8px rgba(43, 42, 40, 0.06);
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-label {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--ink-soft);
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            display: block;
+            margin-bottom: 8px;
+        }
+
+        input[type="email"],
+        input[type="password"] {
+            width: 100%;
+            padding: 14px 16px;
+            border: 1.5px solid var(--line);
+            border-radius: 12px;
+            font-family: 'Inter', sans-serif;
+            font-size: 15px;
+            transition: all 0.2s ease;
+            background: var(--paper);
+        }
+
+        input[type="email"]:focus,
+        input[type="password"]:focus {
+            outline: none;
+            border-color: var(--jade);
+            background: var(--white);
+            box-shadow: 0 0 0 3px rgba(74, 122, 109, 0.1);
+        }
+
+        .btn-primary {
+            width: 100%;
+            padding: 16px 24px;
+            background: linear-gradient(135deg, var(--jade) 0%, var(--jade-deep) 100%);
+            color: var(--paper);
+            border: none;
+            border-radius: 100px;
+            font-family: 'Inter', sans-serif;
+            font-weight: 600;
+            font-size: 15px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            letter-spacing: 0.02em;
+            box-shadow: 0 4px 12px rgba(74, 122, 109, 0.2);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(74, 122, 109, 0.3);
+        }
+
+        .btn-primary:active {
+            transform: translateY(0);
+            box-shadow: 0 2px 8px rgba(74, 122, 109, 0.15);
+        }
+
+        .divider {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin: 24px 0;
+        }
+
+        .divider-line {
+            flex: 1;
+            height: 1px;
+            background: var(--line);
+        }
+
+        .divider-text {
+            font-size: 12px;
+            color: var(--ink-soft);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .level-picker {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .level-option {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            border: 1.5px solid var(--line);
+            border-radius: 12px;
+            padding: 14px 16px;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            background: var(--paper);
+        }
+
+        .level-option:hover {
+            border-color: var(--jade);
+            background: #F2F7F4;
+        }
+
+        .level-option.selected {
+            border-color: var(--jade);
+            background: #F2F7F4;
+        }
+
+        .level-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            border: 2px solid var(--line);
+            flex-shrink: 0;
+        }
+
+        .level-option.selected .level-dot {
+            background: var(--jade);
+            border-color: var(--jade);
+        }
+
+        .level-text {
+            flex: 1;
+        }
+
+        .level-name {
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--ink);
+        }
+
+        .level-desc {
+            font-size: 12px;
+            color: var(--ink-soft);
+            margin-top: 2px;
+        }
+
+        .footer-text {
+            text-align: center;
+            font-size: 13px;
+            color: var(--ink-soft);
+            margin-top: 24px;
+        }
+
+        .footer-link {
+            color: var(--jade);
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        .footer-link:hover {
+            text-decoration: underline;
+        }
+
+        .alert {
+            padding: 12px 16px;
+            border-radius: 12px;
+            font-size: 13px;
+            margin-bottom: 16px;
+            display: none;
+        }
+
+        .alert.show {
+            display: block;
+        }
+
+        .alert-danger {
+            background: rgba(193, 68, 43, 0.1);
+            color: var(--seal);
+            border: 1px solid rgba(193, 68, 43, 0.2);
+        }
+
+        .alert-success {
+            background: rgba(74, 122, 109, 0.1);
+            color: var(--jade);
+            border: 1px solid rgba(74, 122, 109, 0.2);
+        }
+
+        .loading-spinner {
+            display: inline-block;
+            width: 16px;
+            height: 16px;
+            border: 2px solid rgba(250, 246, 239, 0.3);
+            border-top-color: var(--paper);
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            margin-right: 8px;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        @media (max-width: 480px) {
+            .card {
+                padding: 24px;
+            }
+
+            .logo-text {
+                font-size: 24px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <!-- Logo Section -->
+    <div class="logo-section">
+        <div class="logo-mark">说</div>
+        <div class="logo-text">Shuō</div>
+        <div class="logo-subtext">Master Chinese with AI</div>
+    </div>
+
+    <!-- Alert -->
+    <div id="alertBox" class="alert"></div>
+
+    <!-- Login/Signup Screen -->
+    <div id="authScreen">
+        <div class="card">
+            <form id="loginForm">
+                <h2 style="font-family: 'Fraunces', serif; font-size: 22px; margin-bottom: 24px; color: var(--ink);">Welcome back</h2>
+
+                <div class="form-group">
+                    <label class="form-label">Email</label>
+                    <input type="email" id="email" placeholder="你的邮箱" required>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Password</label>
+                    <input type="password" id="password" placeholder="密码" required>
+                </div>
+
+                <button type="submit" class="btn-primary" id="loginBtn">
+                    <span id="btnText">Sign in</span>
+                </button>
+            </form>
+        </div>
+
+        <div class="footer-text">
+            新用户？<a href="#" onclick="toggleAuthMode(); return false;" class="footer-link">Create account</a>
+        </div>
+    </div>
+
+    <!-- Signup Screen -->
+    <div id="signupScreen" class="hidden">
+        <div class="card">
+            <form id="signupForm">
+                <h2 style="font-family: 'Fraunces', serif; font-size: 22px; margin-bottom: 20px; color: var(--ink);">Start learning</h2>
+
+                <div class="form-group">
+                    <label class="form-label">Display name</label>
+                    <input type="text" id="displayName" placeholder="你的名字" required>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Email</label>
+                    <input type="email" id="signupEmail" placeholder="你的邮箱" required>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Password</label>
+                    <input type="password" id="signupPassword" placeholder="至少 8 个字符" required>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Your Chinese level</label>
+                    <div class="level-picker">
+                        <div class="level-option selected" onclick="selectLevel(this, 'beginner')">
+                            <div class="level-dot"></div>
+                            <div class="level-text">
+                                <div class="level-name">Complete beginner</div>
+                                <div class="level-desc">I don't know pinyin yet</div>
+                            </div>
+                        </div>
+                        <div class="level-option" onclick="selectLevel(this, 'intermediate')">
+                            <div class="level-dot"></div>
+                            <div class="level-text">
+                                <div class="level-name">Some knowledge</div>
+                                <div class="level-desc">A little pinyin & tones</div>
+                            </div>
+                        </div>
+                        <div class="level-option" onclick="selectLevel(this, 'advanced')">
+                            <div class="level-dot"></div>
+                            <div class="level-text">
+                                <div class="level-name">Want to speak more</div>
+                                <div class="level-desc">Can understand, need practice</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn-primary" id="signupBtn">
+                    <span id="signupBtnText">Create account</span>
+                </button>
+            </form>
+        </div>
+
+        <div class="footer-text">
+            已有账号？<a href="#" onclick="toggleAuthMode(); return false;" class="footer-link">Sign in</a>
+        </div>
+    </div>
+</div>
+
+<script>
+    let selectedLevel = 'beginner';
+
+    function showAlert(message, type) {
+        const alertBox = document.getElementById('alertBox');
+        alertBox.textContent = message;
+        alertBox.className = `alert show alert-${type}`;
+        setTimeout(() => {
+            alertBox.classList.remove('show');
+        }, 4000);
+    }
+
+    function toggleAuthMode() {
+        document.getElementById('authScreen').classList.toggle('hidden');
+        document.getElementById('signupScreen').classList.toggle('hidden');
+    }
+
+    function selectLevel(el, level) {
+        document.querySelectorAll('.level-option').forEach(o => o.classList.remove('selected'));
+        el.classList.add('selected');
+        selectedLevel = level;
+    }
+
+    document.getElementById('loginForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const email = document.getElementById('email').value.trim();
+        const password = document.getElementById('password').value;
+        const btn = document.getElementById('loginBtn');
+        const btnText = document.getElementById('btnText');
+
+        btn.disabled = true;
+        btnText.innerHTML = '<span class="loading-spinner"></span>Signing in...';
+
+        try {
+            const response = await fetch('/api/users/login', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ email, password })
+            });
+
+            const data = await response.json();
+
+            if (response.ok && data.email) {
+                localStorage.setItem('userEmail', email);
+                sessionStorage.setItem('userEmail', email);
+                showAlert('Welcome! Redirecting...', 'success');
+                setTimeout(() => {
+                    window.location.href = '/home';
+                }, 1500);
+            } else {
+                showAlert('Invalid email or password', 'danger');
+            }
+        } catch (error) {
+            showAlert('Connection error: ' + error.message, 'danger');
+        } finally {
+            btn.disabled = false;
+            btnText.textContent = 'Sign in';
+        }
+    });
+
+    document.getElementById('signupForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const displayName = document.getElementById('displayName').value.trim();
+        const email = document.getElementById('signupEmail').value.trim();
+        const password = document.getElementById('signupPassword').value;
+        const btn = document.getElementById('signupBtn');
+        const btnText = document.getElementById('signupBtnText');
+
+        if (password.length < 8) {
+            showAlert('Password must be at least 8 characters', 'danger');
+            return;
+        }
+
+        btn.disabled = true;
+        btnText.innerHTML = '<span class="loading-spinner"></span>Creating...';
+
+        try {
+            const response = await fetch('/api/users/signup', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ email, password, displayName })
+            });
+
+            const data = await response.json();
+
+            if (response.ok && data.email) {
+                localStorage.setItem('userEmail', email);
+                sessionStorage.setItem('userEmail', email);
+                showAlert('Welcome! Redirecting...', 'success');
+                setTimeout(() => {
+                    window.location.href = '/home';
+                }, 1500);
+            } else {
+                showAlert(data.message || 'Signup failed', 'danger');
+            }
+        } catch (error) {
+            showAlert('Connection error: ' + error.message, 'danger');
+        } finally {
+            btn.disabled = false;
+            btnText.textContent = 'Create account';
+        }
+    });
+</script>
+
+</body>
+</html>

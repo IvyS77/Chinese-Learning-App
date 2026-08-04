@@ -1,5 +1,6 @@
 package com.chineselearningapp.service;
 
+import com.chineselearningapp.dto.AddWordsRequest;
 import com.chineselearningapp.entity.Word;
 import com.chineselearningapp.repository.WordRepository;
 import org.springframework.stereotype.Service;
@@ -34,6 +35,30 @@ public class WordService {
                     Word savedWord = wordRepository.save(word);
                     addedWords.add(savedWord);
                 }
+            }
+        }
+
+        return addedWords;
+    }
+
+    public List<Word> addWordsWithPinyin(List<AddWordsRequest.WordEntry> wordEntries) {
+        List<Word> addedWords = new ArrayList<>();
+
+        if (wordEntries == null || wordEntries.isEmpty()) {
+            return addedWords;
+        }
+
+        for (AddWordsRequest.WordEntry entry : wordEntries) {
+            String word = entry.getWord() != null ? entry.getWord().trim() : "";
+            String pinyin = entry.getPinyin() != null ? entry.getPinyin().trim() : "";
+
+            if (!word.isEmpty() && !wordRepository.existsByWord(word)) {
+                Word newWord = new Word(word);
+                if (!pinyin.isEmpty()) {
+                    newWord.setPinyin(pinyin);
+                }
+                Word savedWord = wordRepository.save(newWord);
+                addedWords.add(savedWord);
             }
         }
 

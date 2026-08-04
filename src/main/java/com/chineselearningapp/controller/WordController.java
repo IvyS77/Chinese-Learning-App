@@ -26,7 +26,13 @@ public class WordController {
         Map<String, Object> response = new HashMap<>();
 
         try {
-            List<Word> addedWords = wordService.addWordsFromText(request.getText());
+            List<Word> addedWords;
+
+            if (request.getWords() != null && !request.getWords().isEmpty()) {
+                addedWords = wordService.addWordsWithPinyin(request.getWords());
+            } else {
+                addedWords = wordService.addWordsFromText(request.getText());
+            }
 
             response.put("success", true);
             response.put("message", "Successfully added " + addedWords.size() + " new word(s)");

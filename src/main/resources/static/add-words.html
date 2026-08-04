@@ -3,481 +3,374 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Add New Words - ChineseLearn</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" rel="stylesheet">
+    <title>Shuō — Add Words</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Noto+Serif+SC:wght@500;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <style>
         :root {
-            --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            --success-color: #43a047;
-            --danger-color: #e53935;
+            --paper: #FAF6EF;
+            --paper-dim: #F2ECE0;
+            --ink: #2B2A28;
+            --ink-soft: #6B6660;
+            --jade: #4A7A6D;
+            --jade-deep: #35594F;
+            --seal: #C1442B;
+            --seal-soft: #E8C4B8;
+            --gold: #D4A94F;
+            --line: #E3DCCB;
+            --white: #FFFFFF;
         }
 
         * {
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
         }
 
         body {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            min-height: 100vh;
-            padding: 40px 20px;
-        }
-
-        .container-max {
-            max-width: 900px;
-            margin: 0 auto;
+            font-family: 'Inter', sans-serif;
+            background: #EAE4D6;
+            color: var(--ink);
+            padding-bottom: 80px;
         }
 
         .header {
-            text-align: center;
-            color: white;
-            margin-bottom: 40px;
+            background: var(--paper);
+            border-bottom: 1px solid var(--line);
+            padding: 16px 20px;
+            position: sticky;
+            top: 0;
+            z-index: 10;
         }
 
-        .header-icon {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            width: 80px;
-            height: 80px;
-            background: rgba(255, 255, 255, 0.15);
-            border-radius: 16px;
-            margin-bottom: 20px;
-            backdrop-filter: blur(10px);
-        }
-
-        .header-icon i {
-            font-size: 40px;
-            color: white;
-        }
-
-        .header h1 {
-            font-size: 36px;
-            font-weight: 700;
-            margin: 0 0 8px;
-        }
-
-        .header p {
-            font-size: 16px;
-            opacity: 0.9;
-            margin: 0;
-        }
-
-        .card {
-            border: none;
-            border-radius: 16px;
-            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
-            overflow: hidden;
-            margin-bottom: 24px;
-        }
-
-        .card-header {
-            background: white;
-            border: none;
-            padding: 24px;
-            border-bottom: 1px solid #e0e0e0;
-        }
-
-        .card-header h2 {
-            font-size: 20px;
-            font-weight: 700;
-            color: #1a1a1a;
-            margin: 0;
+        .header-content {
+            max-width: 420px;
+            margin: 0 auto;
             display: flex;
+            justify-content: space-between;
             align-items: center;
-            gap: 10px;
         }
 
-        .card-body {
-            padding: 32px;
-            background: white;
+        .back-btn {
+            font-size: 18px;
+            cursor: pointer;
+            opacity: 0.6;
+            transition: opacity 0.2s;
+        }
+
+        .back-btn:hover {
+            opacity: 1;
+        }
+
+        .header-title {
+            font-family: 'Fraunces', serif;
+            font-size: 18px;
+            font-weight: 600;
+            flex: 1;
+            text-align: center;
+        }
+
+        .container {
+            max-width: 420px;
+            margin: 0 auto;
+            padding: 24px 16px;
         }
 
         .form-group {
-            margin-bottom: 24px;
+            margin-bottom: 20px;
         }
 
         .form-label {
-            font-weight: 600;
-            color: #1a1a1a;
-            margin-bottom: 8px;
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--ink-soft);
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
             display: block;
+            margin-bottom: 8px;
         }
 
-        .form-control,
+        input[type="text"],
         textarea {
-            border: 1.5px solid #e0e0e0;
-            border-radius: 8px;
-            padding: 12px 16px;
+            width: 100%;
+            padding: 12px 14px;
+            border: 1.5px solid var(--line);
+            border-radius: 12px;
+            font-family: 'Inter', sans-serif;
             font-size: 15px;
-            transition: all 0.3s ease;
+            transition: all 0.2s ease;
+            background: var(--white);
+            color: var(--ink);
         }
 
-        .form-control:focus,
+        input[type="text"]:focus,
         textarea:focus {
-            border-color: #667eea;
-            box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.1);
+            outline: none;
+            border-color: var(--jade);
+            box-shadow: 0 0 0 3px rgba(74, 122, 109, 0.1);
         }
 
         textarea {
             resize: vertical;
-            min-height: 300px;
-            font-family: 'Monaco', 'Courier New', monospace;
-            line-height: 1.6;
+            min-height: 80px;
+            font-family: 'Inter', sans-serif;
         }
 
-        .char-count {
-            font-size: 13px;
-            color: #999;
-            margin-top: 6px;
+        .button-group {
+            display: flex;
+            gap: 12px;
+            margin-top: 28px;
         }
 
-        .helper-text {
+        .btn {
+            flex: 1;
+            padding: 14px 20px;
+            border: none;
+            border-radius: 100px;
+            font-family: 'Inter', sans-serif;
+            font-weight: 600;
             font-size: 14px;
-            color: #666;
-            margin-top: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            letter-spacing: 0.02em;
         }
 
         .btn-primary {
-            background: var(--primary-gradient);
-            border: none;
-            padding: 12px 32px;
-            font-weight: 600;
-            border-radius: 8px;
-            font-size: 15px;
-            transition: all 0.3s ease;
+            background: linear-gradient(135deg, var(--jade) 0%, var(--jade-deep) 100%);
+            color: var(--paper);
+            box-shadow: 0 4px 12px rgba(74, 122, 109, 0.2);
         }
 
         .btn-primary:hover {
             transform: translateY(-2px);
-            box-shadow: 0 8px 16px rgba(102, 126, 234, 0.3);
+            box-shadow: 0 8px 20px rgba(74, 122, 109, 0.3);
+        }
+
+        .btn-primary:active {
+            transform: translateY(0);
+            box-shadow: 0 2px 8px rgba(74, 122, 109, 0.15);
         }
 
         .btn-secondary {
-            background: #f5f5f5;
-            border: 1.5px solid #e0e0e0;
-            color: #666;
-            padding: 10px 20px;
-            font-weight: 600;
-            border-radius: 8px;
-            transition: all 0.3s ease;
+            background: var(--white);
+            color: var(--ink);
+            border: 1.5px solid var(--line);
         }
 
         .btn-secondary:hover {
-            border-color: #667eea;
-            color: #667eea;
-            background: #f8f9ff;
+            border-color: var(--seal);
+            background: rgba(193, 68, 43, 0.05);
         }
 
-        .btn-group {
-            display: flex;
-            gap: 12px;
-            flex-wrap: wrap;
+        .hint-text {
+            font-size: 12px;
+            color: var(--ink-soft);
+            margin-top: 6px;
+            font-style: italic;
         }
 
         .alert {
-            border: none;
-            border-radius: 8px;
-            padding: 14px 16px;
-            font-size: 14px;
-            margin-bottom: 20px;
+            padding: 12px 16px;
+            border-radius: 12px;
+            font-size: 13px;
+            margin-bottom: 16px;
+            display: none;
+        }
+
+        .alert.show {
+            display: block;
         }
 
         .alert-success {
-            background: #e8f5e9;
-            color: #2e7d32;
-            border-left: 4px solid #43a047;
+            background: rgba(74, 122, 109, 0.1);
+            color: var(--jade);
+            border: 1px solid rgba(74, 122, 109, 0.2);
         }
 
         .alert-danger {
-            background: #ffebee;
-            color: #c62828;
-            border-left: 4px solid #e53935;
-        }
-
-        .alert-info {
-            background: #e3f2fd;
-            color: #1565c0;
-            border-left: 4px solid #1e88e5;
-        }
-
-        .word-preview {
-            background: #f5f5f5;
-            border-radius: 8px;
-            padding: 16px;
-            margin-top: 20px;
-            max-height: 200px;
-            overflow-y: auto;
-        }
-
-        .word-item {
-            display: inline-block;
-            background: white;
-            border: 1px solid #e0e0e0;
-            border-radius: 6px;
-            padding: 8px 12px;
-            margin: 4px;
-            font-size: 13px;
-            color: #666;
-        }
-
-        .word-item.new {
-            background: #e8f5e9;
-            border-color: #43a047;
-            color: #2e7d32;
-        }
-
-        .stats {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-            gap: 16px;
-            margin-top: 20px;
-        }
-
-        .stat-card {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            border-radius: 8px;
-            padding: 20px;
-            color: white;
-            text-align: center;
-        }
-
-        .stat-number {
-            font-size: 32px;
-            font-weight: 700;
-            margin: 0;
-        }
-
-        .stat-label {
-            font-size: 13px;
-            opacity: 0.9;
-            margin: 4px 0 0;
+            background: rgba(193, 68, 43, 0.1);
+            color: var(--seal);
+            border: 1px solid rgba(193, 68, 43, 0.2);
         }
 
         .loading-spinner {
             display: inline-block;
             width: 14px;
             height: 14px;
-            border: 2px solid #e0e0e0;
-            border-top-color: #667eea;
+            border: 2px solid rgba(250, 246, 239, 0.3);
+            border-top-color: var(--paper);
             border-radius: 50%;
             animation: spin 0.8s linear infinite;
+            margin-right: 6px;
         }
 
         @keyframes spin {
             to { transform: rotate(360deg); }
         }
 
-        .nav-link {
-            color: white;
-            padding: 10px 16px;
-            border-radius: 6px;
-            transition: all 0.3s ease;
-            display: inline-flex;
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: rgba(250, 246, 239, 0.95);
+            backdrop-filter: blur(8px);
+            border-top: 1px solid var(--line);
+            display: flex;
+            justify-content: space-around;
+            padding: 8px 0 16px;
+            max-width: 420px;
+            margin: 0 auto;
+        }
+
+        .nav-item {
+            display: flex;
+            flex-direction: column;
             align-items: center;
-            gap: 6px;
+            gap: 4px;
+            cursor: pointer;
+            opacity: 0.45;
+            transition: opacity 0.2s ease;
+            text-decoration: none;
+            color: var(--ink);
+            font-size: 10px;
+            font-weight: 600;
+            letter-spacing: 0.02em;
         }
 
-        .nav-link:hover {
-            background: rgba(255, 255, 255, 0.1);
+        .nav-item.active {
+            opacity: 1;
+            color: var(--jade);
         }
 
-        .nav-link i {
-            font-size: 18px;
+        .nav-icon {
+            font-size: 20px;
         }
 
-        @media (max-width: 768px) {
-            .header h1 {
-                font-size: 28px;
-            }
-
-            .card-body {
-                padding: 20px;
-            }
-
-            textarea {
-                min-height: 200px;
-            }
-
-            .btn-group {
-                flex-direction: column;
-            }
-
-            .btn-group button {
-                width: 100%;
+        @media (max-width: 480px) {
+            .container {
+                padding: 16px 12px;
             }
         }
     </style>
 </head>
 <body>
-<div class="container-max">
-    <!-- Header -->
-    <div class="header">
-        <div class="header-icon">
-            <i class="bi bi-plus-circle"></i>
-        </div>
-        <h1>Add New Words</h1>
-        <p>Paste multiple words to expand your vocabulary</p>
-    </div>
 
-    <!-- Navigation -->
-    <div style="margin-bottom: 30px; text-align: center;">
-        <a href="view-words" class="nav-link">
-            <i class="bi bi-list-ul"></i> View All Words
-        </a>
-    </div>
-
-    <!-- Add Words Card -->
-    <div class="card">
-        <div class="card-header">
-            <h2><i class="bi bi-pencil-square"></i> Add Words</h2>
-        </div>
-        <div class="card-body">
-            <div id="alert-container"></div>
-
-            <form id="addWordsForm">
-                <div class="form-group">
-                    <label class="form-label" for="wordsTextarea">
-                        <i class="bi bi-type"></i> Paste Words (one per line)
-                    </label>
-                    <textarea
-                        id="wordsTextarea"
-                        class="form-control"
-                        placeholder="Enter words, one per line&#10;Example:&#10;apple&#10;book&#10;cat&#10;dictionary"
-                        required></textarea>
-                    <div class="char-count">
-                        <span id="charCount">0</span> characters | <span id="lineCount">0</span> lines
-                    </div>
-                    <div class="helper-text">
-                        <i class="bi bi-info-circle"></i> Each line will be trimmed and duplicates will be ignored
-                    </div>
-                </div>
-
-                <div class="btn-group">
-                    <button type="submit" class="btn btn-primary">
-                        <i class="bi bi-cloud-upload"></i> Add Words
-                    </button>
-                    <button type="reset" class="btn btn-secondary">
-                        <i class="bi bi-arrow-counterclockwise"></i> Clear
-                    </button>
-                </div>
-            </form>
-
-            <!-- Word Preview -->
-            <div id="wordPreview" class="word-preview" style="display: none;">
-                <div style="font-weight: 600; margin-bottom: 10px; color: #666;">
-                    <i class="bi bi-eye"></i> Words to be added:
-                </div>
-                <div id="previewList"></div>
-            </div>
-
-            <!-- Stats -->
-            <div class="stats" id="stats" style="display: none;">
-                <div class="stat-card">
-                    <p class="stat-number" id="addedCount">0</p>
-                    <p class="stat-label">Words Added</p>
-                </div>
-                <div class="stat-card">
-                    <p class="stat-number" id="totalCount">0</p>
-                    <p class="stat-label">Total Words</p>
-                </div>
-            </div>
-        </div>
+<div class="header">
+    <div class="header-content">
+        <span class="back-btn" onclick="window.history.back()">←</span>
+        <div class="header-title">Add word</div>
+        <div style="width: 20px;"></div>
     </div>
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<div class="container">
+    <div id="alertBox" class="alert"></div>
+
+    <form id="addWordForm">
+        <div class="form-group">
+            <label class="form-label">Chinese characters (Hanzi)</label>
+            <input type="text" id="hanzi" placeholder="e.g., 你好" required>
+            <p class="hint-text">Enter the Chinese characters you want to learn</p>
+        </div>
+
+        <div class="form-group">
+            <label class="form-label">Pinyin (romanization)</label>
+            <input type="text" id="pinyin" placeholder="e.g., nǐ hǎo">
+            <p class="hint-text">Optional: phonetic guide for pronunciation</p>
+        </div>
+
+        <div class="form-group">
+            <label class="form-label">Definition / Translation</label>
+            <textarea id="definition" placeholder="e.g., Hello, hi" required></textarea>
+            <p class="hint-text">What does this word mean in English?</p>
+        </div>
+
+        <div class="button-group">
+            <button type="button" class="btn btn-secondary" onclick="window.history.back()">Cancel</button>
+            <button type="submit" class="btn btn-primary" id="submitBtn">
+                <span id="btnText">Add word</span>
+            </button>
+        </div>
+    </form>
+</div>
+
+<div class="bottom-nav">
+    <a href="/home" class="nav-item">
+        <div class="nav-icon">🏠</div>
+        <span>Home</span>
+    </a>
+    <a href="/practice" class="nav-item">
+        <div class="nav-icon">💬</div>
+        <span>Speak</span>
+    </a>
+    <a href="/view-words" class="nav-item">
+        <div class="nav-icon">📚</div>
+        <span>Vocab</span>
+    </a>
+    <a href="/profile" class="nav-item">
+        <div class="nav-icon">👤</div>
+        <span>Profile</span>
+    </a>
+</div>
+
 <script>
-    const form = document.getElementById('addWordsForm');
-    const textarea = document.getElementById('wordsTextarea');
-    const charCount = document.getElementById('charCount');
-    const lineCount = document.getElementById('lineCount');
-    const alertContainer = document.getElementById('alert-container');
-    const stats = document.getElementById('stats');
-    const previewList = document.getElementById('previewList');
-    const wordPreview = document.getElementById('wordPreview');
-
-    textarea.addEventListener('input', () => {
-        charCount.textContent = textarea.value.length;
-        const lines = textarea.value.split('\n').filter(line => line.trim().length > 0);
-        lineCount.textContent = lines.length;
-
-        if (lines.length > 0) {
-            previewList.innerHTML = '';
-            lines.forEach(line => {
-                const wordItem = document.createElement('div');
-                wordItem.className = 'word-item';
-                wordItem.textContent = line.trim();
-                previewList.appendChild(wordItem);
-            });
-            wordPreview.style.display = 'block';
-        } else {
-            wordPreview.style.display = 'none';
-        }
-    });
-
     function showAlert(message, type) {
-        const alert = document.createElement('div');
-        alert.className = `alert alert-${type}`;
-        alert.role = 'alert';
-        alert.innerHTML = `<i class="bi bi-${type === 'success' ? 'check-circle' : 'exclamation-circle'}"></i> ${message}`;
-        alertContainer.innerHTML = '';
-        alertContainer.appendChild(alert);
+        const alertBox = document.getElementById('alertBox');
+        alertBox.textContent = message;
+        alertBox.className = `alert show alert-${type}`;
+        setTimeout(() => {
+            alertBox.classList.remove('show');
+        }, 4000);
     }
 
-    form.addEventListener('submit', async (e) => {
+    document.getElementById('addWordForm').addEventListener('submit', async (e) => {
         e.preventDefault();
+        const hanzi = document.getElementById('hanzi').value.trim();
+        const pinyin = document.getElementById('pinyin').value.trim();
+        const definition = document.getElementById('definition').value.trim();
+        const submitBtn = document.getElementById('submitBtn');
+        const btnText = document.getElementById('btnText');
 
-        const text = textarea.value.trim();
-        if (!text) {
-            showAlert('Please paste at least one word', 'danger');
+        if (!hanzi || !definition) {
+            showAlert('Please fill in required fields', 'danger');
             return;
         }
 
-        const submitBtn = form.querySelector('button[type="submit"]');
         submitBtn.disabled = true;
-        submitBtn.innerHTML = '<span class="loading-spinner"></span> Adding...';
+        btnText.innerHTML = '<span class="loading-spinner"></span>Adding...';
 
         try {
             const response = await fetch('/api/words/add', {
                 method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json'
-                },
-                body: JSON.stringify({ text })
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ word: hanzi, pinyin, definition })
             });
 
             const data = await response.json();
 
             if (data.success) {
-                showAlert(`✓ Successfully added ${data.addedCount} new word(s)!`, 'success');
-                document.getElementById('addedCount').textContent = data.addedCount;
-                document.getElementById('totalCount').textContent = data.totalWords;
-                stats.style.display = 'grid';
-                form.reset();
-                charCount.textContent = '0';
-                lineCount.textContent = '0';
-                wordPreview.style.display = 'none';
+                showAlert('Word added successfully! ✓', 'success');
+                document.getElementById('addWordForm').reset();
+                setTimeout(() => {
+                    window.location.href = '/view-words';
+                }, 1500);
             } else {
-                showAlert(data.message || 'Error adding words', 'danger');
+                showAlert(data.message || 'Failed to add word', 'danger');
             }
         } catch (error) {
-            showAlert('Error: ' + error.message, 'danger');
+            showAlert('Connection error: ' + error.message, 'danger');
         } finally {
             submitBtn.disabled = false;
-            submitBtn.innerHTML = '<i class="bi bi-cloud-upload"></i> Add Words';
+            btnText.textContent = 'Add word';
         }
     });
 
-    // Load initial word count
-    fetch('/api/words/count')
-        .then(r => r.json())
-        .then(data => {
-            if (data.totalCount > 0) {
-                document.getElementById('totalCount').textContent = data.totalCount;
-                stats.style.display = 'grid';
-            }
-        });
+    // Check if logged in
+    if (!localStorage.getItem('userEmail') && !sessionStorage.getItem('userEmail')) {
+        window.location.href = '/index.html';
+    }
 </script>
+
 </body>
 </html>

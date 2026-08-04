@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shuō — Word Detail</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Noto+Serif+SC:wght@500;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --paper: #FAF6EF;
+            --paper-dim: #F2ECE0;
+            --ink: #2B2A28;
+            --ink-soft: #6B6660;
+            --jade: #4A7A6D;
+            --jade-deep: #35594F;
+            --seal: #C1442B;
+            --seal-soft: #E8C4B8;
+            --gold: #D4A94F;
+            --line: #E3DCCB;
+            --white: #FFFFFF;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #EAE4D6;
+            color: var(--ink);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .header {
+            background: var(--paper);
+            border-bottom: 1px solid var(--line);
+            padding: 16px 20px;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        .header-content {
+            max-width: 420px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .back-btn {
+            font-size: 18px;
+            cursor: pointer;
+            opacity: 0.6;
+            transition: opacity 0.2s;
+        }
+
+        .back-btn:hover {
+            opacity: 1;
+        }
+
+        .header-title {
+            font-family: 'Fraunces', serif;
+            font-size: 18px;
+            font-weight: 600;
+            flex: 1;
+            text-align: center;
+        }
+
+        .container {
+            flex: 1;
+            max-width: 420px;
+            margin: 0 auto;
+            padding: 24px 16px;
+            width: 100%;
+        }
+
+        .card {
+            background: var(--white);
+            border: 1px solid var(--line);
+            border-radius: 16px;
+            padding: 24px;
+        }
+
+        .word-display {
+            text-align: center;
+            margin-bottom: 24px;
+        }
+
+        .word-hanzi {
+            font-family: 'Noto Serif SC', serif;
+            font-size: 56px;
+            font-weight: 700;
+            color: var(--seal);
+            margin-bottom: 8px;
+            display: block;
+        }
+
+        .word-pinyin {
+            font-size: 16px;
+            color: var(--jade);
+            margin-bottom: 16px;
+            letter-spacing: 0.02em;
+        }
+
+        .word-definition {
+            background: var(--paper-dim);
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            padding: 16px;
+            font-size: 14px;
+            color: var(--ink);
+            margin-bottom: 20px;
+            line-height: 1.6;
+        }
+
+        .info-card {
+            background: var(--paper-dim);
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            padding: 14px 16px;
+            margin-bottom: 12px;
+        }
+
+        .info-label {
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--ink-soft);
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            margin-bottom: 4px;
+        }
+
+        .info-value {
+            font-size: 13px;
+            color: var(--ink);
+        }
+
+        .button-group {
+            display: flex;
+            gap: 12px;
+            margin-top: 20px;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 100px;
+            font-family: 'Inter', sans-serif;
+            font-weight: 600;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            letter-spacing: 0.02em;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--jade) 0%, var(--jade-deep) 100%);
+            color: var(--paper);
+            box-shadow: 0 4px 12px rgba(74, 122, 109, 0.2);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(74, 122, 109, 0.3);
+        }
+
+        .btn-secondary {
+            background: var(--white);
+            color: var(--ink);
+            border: 1.5px solid var(--line);
+        }
+
+        .btn-secondary:hover {
+            border-color: var(--seal);
+            background: rgba(193, 68, 43, 0.05);
+        }
+
+        .loading {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 40px 20px;
+        }
+
+        .loading-spinner {
+            width: 32px;
+            height: 32px;
+            border: 3px solid var(--line);
+            border-top-color: var(--jade);
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            margin-bottom: 12px;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                padding: 16px 12px;
+            }
+
+            .word-hanzi {
+                font-size: 42px;
+            }
+
+            .button-group {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="header">
+    <div class="header-content">
+        <span class="back-btn" onclick="window.history.back()">←</span>
+        <div class="header-title">Word detail</div>
+        <div style="width: 20px;"></div>
+    </div>
+</div>
+
+<div class="container">
+    <div id="loadingState" class="loading">
+        <div class="loading-spinner"></div>
+        <p style="font-size: 14px; color: var(--ink-soft);">Loading word...</p>
+    </div>
+
+    <div id="wordContent" class="card" style="display: none;">
+        <div class="word-display">
+            <span class="word-hanzi" id="wordDisplay">—</span>
+            <div class="word-pinyin" id="pinyinDisplay">—</div>
+        </div>
+
+        <div class="word-definition" id="definitionDisplay">—</div>
+
+        <div class="info-card">
+            <div class="info-label">Added</div>
+            <div class="info-value" id="createdDate">—</div>
+        </div>
+
+        <div class="button-group">
+            <button class="btn btn-secondary" onclick="window.history.back()">Back</button>
+            <button class="btn btn-primary" onclick="practiceWord()">Practice</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    const urlParams = new URLSearchParams(window.location.search);
+    const wordId = urlParams.get('id');
+
+    async function loadWordDetail() {
+        if (!wordId) {
+            document.getElementById('loadingState').innerHTML = '<p style="color: var(--ink-soft);">No word selected</p>';
+            return;
+        }
+
+        try {
+            const response = await fetch('/api/words/all');
+            const data = await response.json();
+
+            if (data.success && data.words) {
+                const word = data.words.find(w => w.id == wordId);
+
+                if (word) {
+                    displayWord(word);
+                } else {
+                    document.getElementById('loadingState').innerHTML = '<p style="color: var(--ink-soft);">Word not found</p>';
+                }
+            }
+        } catch (error) {
+            document.getElementById('loadingState').innerHTML = `<p style="color: var(--seal);">Error: ${error.message}</p>`;
+        }
+    }
+
+    function displayWord(word) {
+        document.getElementById('wordDisplay').textContent = word.word || '—';
+        document.getElementById('pinyinDisplay').textContent = word.pinyin || '—';
+        document.getElementById('definitionDisplay').textContent = word.definition || 'No definition';
+
+        const date = new Date(word.createdAt);
+        document.getElementById('createdDate').textContent = date.toLocaleDateString();
+
+        document.getElementById('loadingState').style.display = 'none';
+        document.getElementById('wordContent').style.display = 'block';
+    }
+
+    function practiceWord() {
+        window.location.href = `/practice?wordId=${wordId}`;
+    }
+
+    loadWordDetail();
+</script>
+
+</body>
+</html>

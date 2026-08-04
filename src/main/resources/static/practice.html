@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shuō — Practice</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Noto+Serif+SC:wght@500;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --paper: #FAF6EF;
+            --paper-dim: #F2ECE0;
+            --ink: #2B2A28;
+            --ink-soft: #6B6660;
+            --jade: #4A7A6D;
+            --jade-deep: #35594F;
+            --seal: #C1442B;
+            --seal-soft: #E8C4B8;
+            --gold: #D4A94F;
+            --line: #E3DCCB;
+            --white: #FFFFFF;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #EAE4D6;
+            color: var(--ink);
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        .header {
+            background: var(--paper);
+            border-bottom: 1px solid var(--line);
+            padding: 14px 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        .back-btn {
+            font-size: 20px;
+            cursor: pointer;
+            opacity: 0.6;
+            transition: opacity 0.2s;
+        }
+
+        .back-btn:hover {
+            opacity: 1;
+        }
+
+        .header-title {
+            text-align: center;
+            flex: 1;
+        }
+
+        .header-main {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--ink);
+        }
+
+        .header-sub {
+            font-size: 11px;
+            color: var(--ink-soft);
+            margin-top: 2px;
+        }
+
+        .chat-container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+            padding: 20px 16px;
+            max-width: 420px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        .bubble {
+            margin-bottom: 12px;
+            max-width: 85%;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(8px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .bubble-ai {
+            align-self: flex-start;
+        }
+
+        .bubble-user {
+            align-self: flex-end;
+        }
+
+        .bubble-content {
+            background: var(--white);
+            border: 1px solid var(--line);
+            border-radius: 16px;
+            padding: 12px 14px;
+        }
+
+        .bubble-ai .bubble-content {
+            background: var(--white);
+            border-bottom-left-radius: 4px;
+        }
+
+        .bubble-user .bubble-content {
+            background: linear-gradient(135deg, var(--jade) 0%, var(--jade-deep) 100%);
+            color: var(--paper);
+            border: none;
+            border-bottom-right-radius: 4px;
+        }
+
+        .hanzi-text {
+            font-family: 'Noto Serif SC', serif;
+            font-size: 18px;
+            font-weight: 600;
+            display: block;
+            margin-bottom: 3px;
+        }
+
+        .pinyin-text {
+            font-size: 11px;
+            color: var(--jade);
+            display: block;
+            margin-bottom: 6px;
+            letter-spacing: 0.02em;
+        }
+
+        .translation-text {
+            font-size: 12px;
+            opacity: 0.7;
+            font-style: italic;
+        }
+
+        .bubble-user .pinyin-text {
+            color: rgba(250, 246, 239, 0.8);
+        }
+
+        .bubble-user .translation-text {
+            color: rgba(250, 246, 239, 0.75);
+        }
+
+        .feedback-badge {
+            font-size: 11px;
+            margin-top: 6px;
+            padding: 4px 8px;
+            border-radius: 100px;
+            display: inline-block;
+            font-weight: 600;
+        }
+
+        .feedback-good {
+            background: rgba(74, 122, 109, 0.15);
+            color: var(--jade);
+        }
+
+        .feedback-warn {
+            background: rgba(212, 169, 79, 0.2);
+            color: #B8860B;
+        }
+
+        .bubble-user .feedback-badge {
+            background: rgba(250, 246, 239, 0.2);
+            color: var(--paper);
+        }
+
+        .mic-section {
+            background: var(--paper-dim);
+            border-top: 1px solid var(--line);
+            padding: 20px 16px;
+            text-align: center;
+        }
+
+        .mic-hint {
+            font-size: 12px;
+            color: var(--ink-soft);
+            margin-bottom: 14px;
+            letter-spacing: 0.02em;
+        }
+
+        .mic-btn {
+            width: 72px;
+            height: 72px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--seal) 0%, #A0341F 100%);
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto;
+            box-shadow: 0 0 0 10px rgba(193, 68, 43, 0.12);
+            transition: transform 0.15s ease, box-shadow 0.15s ease;
+            color: var(--paper);
+            font-size: 28px;
+        }
+
+        .mic-btn:hover {
+            transform: scale(1.08);
+            box-shadow: 0 0 0 10px rgba(193, 68, 43, 0.18);
+        }
+
+        .mic-btn:active {
+            transform: scale(0.95);
+        }
+
+        .empty-state {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+            text-align: center;
+            gap: 16px;
+            padding: 40px 20px;
+        }
+
+        .empty-icon {
+            font-size: 48px;
+            opacity: 0.3;
+        }
+
+        .empty-text {
+            font-family: 'Fraunces', serif;
+            font-size: 18px;
+            color: var(--ink-soft);
+        }
+
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: rgba(250, 246, 239, 0.95);
+            backdrop-filter: blur(8px);
+            border-top: 1px solid var(--line);
+            display: flex;
+            justify-content: space-around;
+            padding: 8px 0 16px;
+            max-width: 420px;
+            margin: 0 auto;
+        }
+
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            cursor: pointer;
+            opacity: 0.45;
+            transition: opacity 0.2s ease;
+            text-decoration: none;
+            color: var(--ink);
+            font-size: 10px;
+            font-weight: 600;
+            letter-spacing: 0.02em;
+        }
+
+        .nav-item.active {
+            opacity: 1;
+            color: var(--jade);
+        }
+
+        .nav-icon {
+            font-size: 20px;
+        }
+
+        @media (max-width: 480px) {
+            .chat-container {
+                padding: 16px 12px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="header">
+    <span class="back-btn" onclick="window.history.back()">←</span>
+    <div class="header-title">
+        <div class="header-main">Order a coffee</div>
+        <div class="header-sub">Scenario · AI barista</div>
+    </div>
+    <span style="width: 20px;"></span>
+</div>
+
+<div class="chat-container" id="chatArea">
+    <div class="empty-state">
+        <div class="empty-icon">💬</div>
+        <div class="empty-text">Let's practice</div>
+    </div>
+</div>
+
+<div class="mic-section">
+    <div class="mic-hint">Hold to speak — AI corrects your tones in real time</div>
+    <button class="mic-btn" onclick="speakPractice()">🎤</button>
+</div>
+
+<div class="bottom-nav">
+    <a href="/home" class="nav-item">
+        <div class="nav-icon">🏠</div>
+        <span>Home</span>
+    </a>
+    <a href="/practice" class="nav-item active">
+        <div class="nav-icon">💬</div>
+        <span>Speak</span>
+    </a>
+    <a href="/view-words" class="nav-item">
+        <div class="nav-icon">📚</div>
+        <span>Vocab</span>
+    </a>
+    <a href="/profile" class="nav-item">
+        <div class="nav-icon">👤</div>
+        <span>Profile</span>
+    </a>
+</div>
+
+<script>
+    const conversationScript = [
+        {
+            type: 'ai',
+            hanzi: '你好，欢迎光临！',
+            pinyin: 'nǐ hǎo, huān yíng guāng lín',
+            translation: 'Hi, welcome! What can I get you?'
+        },
+        {
+            type: 'user',
+            hanzi: '我要一杯拿铁',
+            pinyin: 'wǒ yào yī bēi ná tiě',
+            translation: 'I'd like a latte',
+            feedback: '✓ Tones nailed · 92%'
+        },
+        {
+            type: 'ai',
+            hanzi: '好的，热的还是冰的？',
+            pinyin: 'hǎo de, rè de háishi bīng de',
+            translation: 'Sure — hot or iced?'
+        }
+    ];
+
+    let currentIndex = 0;
+
+    function addBubble(item) {
+        const chatArea = document.getElementById('chatArea');
+
+        if (chatArea.querySelector('.empty-state')) {
+            chatArea.innerHTML = '';
+        }
+
+        const bubble = document.createElement('div');
+        bubble.className = `bubble bubble-${item.type}`;
+
+        const content = document.createElement('div');
+        content.className = 'bubble-content';
+
+        if (item.hanzi) {
+            const hanzi = document.createElement('span');
+            hanzi.className = 'hanzi-text';
+            hanzi.textContent = item.hanzi;
+            content.appendChild(hanzi);
+        }
+
+        if (item.pinyin) {
+            const pinyin = document.createElement('span');
+            pinyin.className = 'pinyin-text';
+            pinyin.textContent = item.pinyin;
+            content.appendChild(pinyin);
+        }
+
+        if (item.translation) {
+            const trans = document.createElement('span');
+            trans.className = 'translation-text';
+            trans.textContent = item.translation;
+            content.appendChild(trans);
+        }
+
+        if (item.feedback) {
+            const badge = document.createElement('div');
+            badge.className = 'feedback-badge feedback-good';
+            badge.textContent = item.feedback;
+            content.appendChild(badge);
+        }
+
+        bubble.appendChild(content);
+        chatArea.appendChild(bubble);
+        chatArea.scrollTop = chatArea.scrollHeight;
+    }
+
+    function speakPractice() {
+        if (currentIndex < conversationScript.length) {
+            addBubble(conversationScript[currentIndex]);
+            currentIndex++;
+        } else {
+            alert('Conversation complete! 🎉');
+            window.location.href = '/home';
+        }
+    }
+
+    // Auto-start first AI message
+    addBubble(conversationScript[0]);
+    currentIndex = 1;
+</script>
+
+</body>
+</html>
