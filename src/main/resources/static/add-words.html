@@ -343,6 +343,19 @@
         document.getElementById('hanzi').focus();
     }
 
+    function playPronunciation(text) {
+        if ('speechSynthesis' in window) {
+            window.speechSynthesis.cancel();
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.lang = 'zh-CN';
+            utterance.rate = 0.8;
+            utterance.pitch = 1;
+            window.speechSynthesis.speak(utterance);
+        } else {
+            showAlert('Speech synthesis not supported in your browser', 'danger');
+        }
+    }
+
     async function autoFillForm(showFeedback = true) {
         const hanzi = document.getElementById('hanzi').value.trim();
         const pinyin = document.getElementById('pinyin').value.trim();
@@ -427,11 +440,18 @@
             const data = await response.json();
 
             if (data.success) {
-                showAlert('✓ Word added to vocabulary!', 'success');
+                const alertBox = document.getElementById('alertBox');
+                alertBox.innerHTML = `
+                    <div style="display: flex; align-items: center; justify-content: space-between;">
+                        <span>✓ Word added! Tap to hear pronunciation: <strong>${hanzi}</strong></span>
+                        <button onclick="playPronunciation('${hanzi}')" style="background: none; border: none; font-size: 20px; cursor: pointer; padding: 0 8px;">🔊</button>
+                    </div>
+                `;
+                alertBox.className = 'alert show alert-success';
                 clearForm();
                 setTimeout(() => {
                     window.location.href = '/view-words';
-                }, 1500);
+                }, 2500);
             } else {
                 showAlert(data.message || 'Failed to add word', 'danger');
             }

@@ -406,9 +406,9 @@
             const card = document.createElement('div');
             card.className = 'vocab-card';
             card.innerHTML = `
-                <div class="vocab-char">
+                <div class="vocab-char" style="cursor: pointer;" onclick="playPronunciation('${escapeHtml(word.word)}')">
                     <span class="hanzi-display">${escapeHtml(word.word)}</span>
-                    <span class="pinyin-display">${word.pinyin ? escapeHtml(word.pinyin) : '—'}</span>
+                    <span class="pinyin-display" style="color: #D4A94F; cursor: pointer; font-weight: 600;">🔊</span>
                 </div>
                 <div class="vocab-info">
                     <div class="vocab-meaning">${escapeHtml(word.word)}</div>
@@ -437,6 +437,17 @@
     function copyWord(word) {
         navigator.clipboard.writeText(word);
         alert('Copied: ' + word);
+    }
+
+    function playPronunciation(text) {
+        if ('speechSynthesis' in window) {
+            window.speechSynthesis.cancel();
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.lang = 'zh-CN';
+            utterance.rate = 0.8;
+            utterance.pitch = 1;
+            window.speechSynthesis.speak(utterance);
+        }
     }
 
     async function deleteWord(id) {
