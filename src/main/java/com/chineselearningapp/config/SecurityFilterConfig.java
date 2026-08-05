@@ -20,7 +20,7 @@ public class SecurityFilterConfig {
                                 "/add-words.html", "/view-words.html", "/add-words", "/view-words",
                                 "/profile", "/profile.html", "/dashboard", "/dashboard.html", "/categories", "/categories.html",
                                 "/word-detail", "/word-detail.html", "/practice", "/practice.html",
-                                "/api/users/**", "/api/words/**", "/api/categories/**", "/api/profile/**",
+                                "/api/users/**", "/api/words/**", "/api/categories/**", "/api/profile/**", "/api/dictionary/**",
                                 "/h2-console/**", "/static/**", "/**/*.css", "/**/*.js", "/**/*.ico").permitAll()
                         .anyRequest().authenticated()
                 )

@@ -315,6 +315,8 @@
 </div>
 
 <script>
+    let autoFillTimer = null;
+
     function showAlert(message, type) {
         const alertBox = document.getElementById('alertBox');
         alertBox.textContent = message;
@@ -323,6 +325,53 @@
             alertBox.classList.remove('show');
         }, 4000);
     }
+
+    async function autoFillForm() {
+        const hanzi = document.getElementById('hanzi').value.trim();
+        const pinyin = document.getElementById('pinyin').value.trim();
+        const definition = document.getElementById('definition').value.trim();
+
+        if (!hanzi && !pinyin && !definition) return;
+
+        try {
+            const payload = {};
+            if (hanzi) payload.hanzi = hanzi;
+            if (pinyin) payload.pinyin = pinyin;
+            if (definition) payload.english = definition;
+
+            const response = await fetch('/api/dictionary/auto-fill', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+
+            const data = await response.json();
+
+            if (data.success && data.data) {
+                document.getElementById('hanzi').value = data.data.hanzi || hanzi;
+                document.getElementById('pinyin').value = data.data.pinyin || pinyin;
+                document.getElementById('definition').value = data.data.english || definition;
+            }
+        } catch (error) {
+            console.log('Auto-fill unavailable:', error.message);
+        }
+    }
+
+    // Add event listeners for auto-fill
+    document.getElementById('hanzi').addEventListener('input', () => {
+        clearTimeout(autoFillTimer);
+        autoFillTimer = setTimeout(autoFillForm, 500);
+    });
+
+    document.getElementById('pinyin').addEventListener('input', () => {
+        clearTimeout(autoFillTimer);
+        autoFillTimer = setTimeout(autoFillForm, 500);
+    });
+
+    document.getElementById('definition').addEventListener('input', () => {
+        clearTimeout(autoFillTimer);
+        autoFillTimer = setTimeout(autoFillForm, 500);
+    });
 
     document.getElementById('addWordForm').addEventListener('submit', async (e) => {
         e.preventDefault();
@@ -333,7 +382,7 @@
         const btnText = document.getElementById('btnText');
 
         if (!hanzi || !definition) {
-            showAlert('Please fill in required fields', 'danger');
+            showAlert('Please fill in Chinese characters and definition', 'danger');
             return;
         }
 
