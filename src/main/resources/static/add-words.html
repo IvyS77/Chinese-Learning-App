@@ -269,30 +269,30 @@
 
     <form id="addWordForm">
         <div class="form-group">
-            <label class="form-label">Step 1: Chinese characters (汉字)</label>
-            <input type="text" id="hanzi" placeholder="e.g., 好" required>
-            <p class="hint-text">Required - the Chinese character or word</p>
+            <label class="form-label">汉字 (Chinese characters)</label>
+            <input type="text" id="hanzi" placeholder="e.g., 好">
+            <p class="hint-text">输入汉字 → 自动补全拼音和英文</p>
+        </div>
+
+        <div class="form-group">
+            <label class="form-label">拼音 (Romanization)</label>
+            <input type="text" id="pinyin" placeholder="e.g., hǎo">
+            <p class="hint-text">输入拼音 → 自动补全汉字和英文</p>
+        </div>
+
+        <div class="form-group">
+            <label class="form-label">英文 (Definition)</label>
+            <input type="text" id="definition" placeholder="e.g., good, well">
+            <p class="hint-text">输入英文 → 自动补全汉字和拼音</p>
         </div>
 
         <div style="display: flex; gap: 12px; margin-bottom: 20px;">
-            <button type="button" class="btn btn-secondary" onclick="autoFillForm()" style="flex: 1; background: linear-gradient(135deg, var(--gold) 0%, #C89E38 100%); color: var(--paper); border: none; font-size: 16px;">
-                ✨ Auto-fill
-            </button>
             <button type="button" class="btn btn-secondary" onclick="clearForm()" style="flex: 1;">
-                🔄 Clear
+                🔄 清除
             </button>
-        </div>
-
-        <div class="form-group">
-            <label class="form-label">Step 2: Pinyin (optional)</label>
-            <input type="text" id="pinyin" placeholder="e.g., hǎo">
-            <p class="hint-text">Will be auto-filled if you click Auto-fill button</p>
-        </div>
-
-        <div class="form-group">
-            <label class="form-label">Step 3: Definition (optional)</label>
-            <input type="text" id="definition" placeholder="e.g., good, well">
-            <p class="hint-text">Will be auto-filled if you click Auto-fill button</p>
+            <button type="button" class="btn btn-secondary" onclick="autoFillForm()" style="flex: 1; background: linear-gradient(135deg, var(--gold) 0%, #C89E38 100%); color: var(--paper); border: none;">
+                ✨ 手动补全
+            </button>
         </div>
 
         <div class="button-group">
@@ -324,13 +324,16 @@
 </div>
 
 <script>
+    let autoFillTimer = null;
+    let lastFillTime = 0;
+
     function showAlert(message, type) {
         const alertBox = document.getElementById('alertBox');
         alertBox.textContent = message;
         alertBox.className = `alert show alert-${type}`;
         setTimeout(() => {
             alertBox.classList.remove('show');
-        }, 4000);
+        }, 3000);
     }
 
     function clearForm() {
@@ -340,14 +343,14 @@
         document.getElementById('hanzi').focus();
     }
 
-    async function autoFillForm() {
+    async function autoFillForm(showFeedback = true) {
         const hanzi = document.getElementById('hanzi').value.trim();
         const pinyin = document.getElementById('pinyin').value.trim();
         const definition = document.getElementById('definition').value.trim();
 
         if (!hanzi && !pinyin && !definition) {
-            showAlert('Please enter at least one field', 'danger');
-            return;
+            if (showFeedback) showAlert('请输入汉字、拼音或英文', 'danger');
+            return false;
         }
 
         try {
@@ -368,14 +371,29 @@
                 if (data.data.hanzi) document.getElementById('hanzi').value = data.data.hanzi;
                 if (data.data.pinyin) document.getElementById('pinyin').value = data.data.pinyin;
                 if (data.data.english) document.getElementById('definition').value = data.data.english;
-                showAlert('✨ Fields auto-filled from dictionary', 'success');
+                if (showFeedback) showAlert('✨ 已从词典自动填充', 'success');
+                lastFillTime = Date.now();
+                return true;
             } else {
-                showAlert('Word not found in dictionary - use your own input', 'danger');
+                if (showFeedback) showAlert('词典中未找到，请自行输入', 'danger');
+                return false;
             }
         } catch (error) {
-            showAlert('Auto-fill error: ' + error.message, 'danger');
+            if (showFeedback) console.log('自动填充失败:', error.message);
+            return false;
         }
     }
+
+    // 为所有输入框添加自动填充触发器
+    ['hanzi', 'pinyin', 'definition'].forEach(id => {
+        document.getElementById(id).addEventListener('input', () => {
+            clearTimeout(autoFillTimer);
+            // 等待 800ms 后自动触发
+            autoFillTimer = setTimeout(() => {
+                autoFillForm(false); // 自动填充，不显示反馈
+            }, 800);
+        });
+    });
 
     document.getElementById('addWordForm').addEventListener('submit', async (e) => {
         e.preventDefault();
