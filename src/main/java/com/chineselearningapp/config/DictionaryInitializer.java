@@ -20,6 +20,7 @@ public class DictionaryInitializer implements CommandLineRunner {
 
     private void loadCommonCharacters() {
         String[][] characters = {
+                {"玩具", "wánjù", "toy", "玩具", "toy; plaything"},
                 {"你", "nǐ", "you", "你", "2nd person singular pronoun"},
                 {"好", "hǎo", "good, well", "好", "good; well; fine; nice"},
                 {"谢", "xiè", "thank", "謝", "to thank; to apologize"},

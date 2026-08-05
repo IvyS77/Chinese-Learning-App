@@ -47,12 +47,19 @@ public class HanziService {
 
             // 如果提供了英文，查询汉字和拼音
             if (english != null && !english.isEmpty()) {
+                String searchEnglish = english.toLowerCase();
                 List<HanziEntry> entries = hanziRepository.findByEnglishContainingIgnoreCase(english);
+
                 if (!entries.isEmpty()) {
-                    HanziEntry entry = entries.get(0);
-                    result.put("hanzi", entry.getHanzi());
-                    result.put("pinyin", entry.getPinyin());
-                    result.put("english", entry.getEnglish());
+                    // 优先返回完全匹配或最相关的结果
+                    HanziEntry bestMatch = entries.stream()
+                        .filter(e -> e.getEnglish().toLowerCase().contains(searchEnglish))
+                        .findFirst()
+                        .orElse(entries.get(0));
+
+                    result.put("hanzi", bestMatch.getHanzi());
+                    result.put("pinyin", bestMatch.getPinyin());
+                    result.put("english", bestMatch.getEnglish());
                     return result;
                 }
             }
