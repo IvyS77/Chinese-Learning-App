@@ -269,31 +269,36 @@
 
     <form id="addWordForm">
         <div class="form-group">
-            <label class="form-label">Chinese characters (Hanzi)</label>
-            <input type="text" id="hanzi" placeholder="e.g., 你好" required>
-            <p class="hint-text">Enter the Chinese characters you want to learn</p>
+            <label class="form-label">Step 1: Chinese characters (汉字)</label>
+            <input type="text" id="hanzi" placeholder="e.g., 好" required>
+            <p class="hint-text">Required - the Chinese character or word</p>
+        </div>
+
+        <div style="display: flex; gap: 12px; margin-bottom: 20px;">
+            <button type="button" class="btn btn-secondary" onclick="autoFillForm()" style="flex: 1; background: linear-gradient(135deg, var(--gold) 0%, #C89E38 100%); color: var(--paper); border: none; font-size: 16px;">
+                ✨ Auto-fill
+            </button>
+            <button type="button" class="btn btn-secondary" onclick="clearForm()" style="flex: 1;">
+                🔄 Clear
+            </button>
         </div>
 
         <div class="form-group">
-            <label class="form-label">Pinyin (romanization)</label>
-            <input type="text" id="pinyin" placeholder="e.g., nǐ hǎo">
-            <p class="hint-text">Optional: phonetic guide for pronunciation</p>
+            <label class="form-label">Step 2: Pinyin (optional)</label>
+            <input type="text" id="pinyin" placeholder="e.g., hǎo">
+            <p class="hint-text">Will be auto-filled if you click Auto-fill button</p>
         </div>
 
         <div class="form-group">
-            <label class="form-label">Definition / Translation</label>
-            <textarea id="definition" placeholder="e.g., Hello, hi" required></textarea>
-            <p class="hint-text">What does this word mean in English?</p>
+            <label class="form-label">Step 3: Definition (optional)</label>
+            <input type="text" id="definition" placeholder="e.g., good, well">
+            <p class="hint-text">Will be auto-filled if you click Auto-fill button</p>
         </div>
-
-        <button type="button" class="btn btn-secondary" onclick="autoFillForm()" style="margin-bottom: 20px; background: linear-gradient(135deg, var(--gold) 0%, #C89E38 100%); color: var(--paper); border: none;">
-            ✨ Auto-fill from Dictionary
-        </button>
 
         <div class="button-group">
-            <button type="button" class="btn btn-secondary" onclick="window.history.back()">Cancel</button>
+            <button type="button" class="btn btn-secondary" onclick="window.history.back()">Back</button>
             <button type="submit" class="btn btn-primary" id="submitBtn">
-                <span id="btnText">Add word</span>
+                <span id="btnText">Add to vocabulary</span>
             </button>
         </div>
     </form>
@@ -319,8 +324,6 @@
 </div>
 
 <script>
-    let autoFillTimer = null;
-
     function showAlert(message, type) {
         const alertBox = document.getElementById('alertBox');
         alertBox.textContent = message;
@@ -330,12 +333,22 @@
         }, 4000);
     }
 
+    function clearForm() {
+        document.getElementById('hanzi').value = '';
+        document.getElementById('pinyin').value = '';
+        document.getElementById('definition').value = '';
+        document.getElementById('hanzi').focus();
+    }
+
     async function autoFillForm() {
         const hanzi = document.getElementById('hanzi').value.trim();
         const pinyin = document.getElementById('pinyin').value.trim();
         const definition = document.getElementById('definition').value.trim();
 
-        if (!hanzi && !pinyin && !definition) return;
+        if (!hanzi && !pinyin && !definition) {
+            showAlert('Please enter at least one field', 'danger');
+            return;
+        }
 
         try {
             const payload = {};
@@ -352,30 +365,17 @@
             const data = await response.json();
 
             if (data.success && data.data) {
-                document.getElementById('hanzi').value = data.data.hanzi || hanzi;
-                document.getElementById('pinyin').value = data.data.pinyin || pinyin;
-                document.getElementById('definition').value = data.data.english || definition;
+                if (data.data.hanzi) document.getElementById('hanzi').value = data.data.hanzi;
+                if (data.data.pinyin) document.getElementById('pinyin').value = data.data.pinyin;
+                if (data.data.english) document.getElementById('definition').value = data.data.english;
+                showAlert('✨ Fields auto-filled from dictionary', 'success');
+            } else {
+                showAlert('Word not found in dictionary - use your own input', 'danger');
             }
         } catch (error) {
-            console.log('Auto-fill unavailable:', error.message);
+            showAlert('Auto-fill error: ' + error.message, 'danger');
         }
     }
-
-    // Add event listeners for auto-fill
-    document.getElementById('hanzi').addEventListener('input', () => {
-        clearTimeout(autoFillTimer);
-        autoFillTimer = setTimeout(autoFillForm, 500);
-    });
-
-    document.getElementById('pinyin').addEventListener('input', () => {
-        clearTimeout(autoFillTimer);
-        autoFillTimer = setTimeout(autoFillForm, 500);
-    });
-
-    document.getElementById('definition').addEventListener('input', () => {
-        clearTimeout(autoFillTimer);
-        autoFillTimer = setTimeout(autoFillForm, 500);
-    });
 
     document.getElementById('addWordForm').addEventListener('submit', async (e) => {
         e.preventDefault();
@@ -385,8 +385,8 @@
         const submitBtn = document.getElementById('submitBtn');
         const btnText = document.getElementById('btnText');
 
-        if (!hanzi || !definition) {
-            showAlert('Please fill in Chinese characters and definition', 'danger');
+        if (!hanzi) {
+            showAlert('Please enter Chinese characters', 'danger');
             return;
         }
 
@@ -394,17 +394,23 @@
         btnText.innerHTML = '<span class="loading-spinner"></span>Adding...';
 
         try {
+            const payload = {
+                word: hanzi,
+                pinyin: pinyin || '',
+                definition: definition || ''
+            };
+
             const response = await fetch('/api/words/add', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ word: hanzi, pinyin, definition })
+                body: JSON.stringify(payload)
             });
 
             const data = await response.json();
 
             if (data.success) {
-                showAlert('Word added successfully! ✓', 'success');
-                document.getElementById('addWordForm').reset();
+                showAlert('✓ Word added to vocabulary!', 'success');
+                clearForm();
                 setTimeout(() => {
                     window.location.href = '/view-words';
                 }, 1500);
@@ -412,10 +418,10 @@
                 showAlert(data.message || 'Failed to add word', 'danger');
             }
         } catch (error) {
-            showAlert('Connection error: ' + error.message, 'danger');
+            showAlert('Error: ' + error.message, 'danger');
         } finally {
             submitBtn.disabled = false;
-            btnText.textContent = 'Add word';
+            btnText.textContent = 'Add to vocabulary';
         }
     });
 

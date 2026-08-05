@@ -82,4 +82,26 @@ public class WordService {
     public int getTotalWordCount() {
         return (int) wordRepository.count();
     }
+
+    public Word addSingleWord(Word word) {
+        if (word.getWord() == null || word.getWord().trim().isEmpty()) {
+            throw new IllegalArgumentException("Word cannot be empty");
+        }
+
+        String wordStr = word.getWord().trim();
+
+        if (wordRepository.existsByWord(wordStr)) {
+            throw new IllegalArgumentException("Word already exists");
+        }
+
+        word.setWord(wordStr);
+        if (word.getPinyin() != null) {
+            word.setPinyin(word.getPinyin().trim());
+        }
+        if (word.getDefinition() != null) {
+            word.setDefinition(word.getDefinition().trim());
+        }
+
+        return wordRepository.save(word);
+    }
 }

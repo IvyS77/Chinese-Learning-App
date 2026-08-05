@@ -22,28 +22,37 @@ public class WordController {
     }
 
     @PostMapping("/add")
-    public ResponseEntity<Map<String, Object>> addWords(@RequestBody AddWordsRequest request) {
+    public ResponseEntity<Map<String, Object>> addWords(@RequestBody Map<String, String> request) {
         Map<String, Object> response = new HashMap<>();
 
         try {
-            List<Word> addedWords;
+            String word = request.get("word");
+            String pinyin = request.get("pinyin");
+            String definition = request.get("definition");
 
-            if (request.getWords() != null && !request.getWords().isEmpty()) {
-                addedWords = wordService.addWordsWithPinyin(request.getWords());
-            } else {
-                addedWords = wordService.addWordsFromText(request.getText());
+            if (word == null || word.trim().isEmpty()) {
+                response.put("success", false);
+                response.put("message", "Word cannot be empty");
+                return ResponseEntity.badRequest().body(response);
             }
 
+            Word newWord = new Word();
+            newWord.setWord(word.trim());
+            newWord.setPinyin(pinyin != null ? pinyin.trim() : "");
+            newWord.setDefinition(definition != null ? definition.trim() : "");
+
+            Word savedWord = wordService.addSingleWord(newWord);
+
             response.put("success", true);
-            response.put("message", "Successfully added " + addedWords.size() + " new word(s)");
-            response.put("addedCount", addedWords.size());
+            response.put("message", "Word added successfully");
+            response.put("addedCount", 1);
             response.put("totalWords", wordService.getTotalWordCount());
-            response.put("words", addedWords);
+            response.put("word", savedWord);
 
             return ResponseEntity.ok(response);
         } catch (Exception e) {
             response.put("success", false);
-            response.put("message", "Error adding words: " + e.getMessage());
+            response.put("message", "Error adding word: " + e.getMessage());
             return ResponseEntity.badRequest().body(response);
         }
     }
