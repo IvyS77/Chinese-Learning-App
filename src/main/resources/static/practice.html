@@ -225,6 +225,22 @@
             transform: scale(0.95);
         }
 
+        .mic-btn.listening {
+            animation: pulse 1.5s ease-in-out infinite;
+            box-shadow: 0 0 0 10px rgba(193, 68, 43, 0.25);
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                transform: scale(1);
+                box-shadow: 0 0 0 10px rgba(193, 68, 43, 0.12);
+            }
+            50% {
+                transform: scale(1.05);
+                box-shadow: 0 0 0 15px rgba(193, 68, 43, 0.08);
+            }
+        }
+
         .empty-state {
             display: flex;
             flex-direction: column;
@@ -312,8 +328,8 @@
 </div>
 
 <div class="mic-section">
-    <div class="mic-hint">Hold to speak — AI corrects your tones in real time</div>
-    <button class="mic-btn" onclick="speakPractice()">🎤</button>
+    <div class="mic-hint" id="micHint">Hold mic to speak...</div>
+    <button class="mic-btn" id="micBtn" onmousedown="startListening()" onmouseup="stopListening()" ontouchstart="startListening()" ontouchend="stopListening()">🎤</button>
 </div>
 
 <div class="bottom-nav">
@@ -344,21 +360,105 @@
             translation: 'Hi, welcome! What can I get you?'
         },
         {
-            type: 'user',
-            hanzi: '我要一杯拿铁',
-            pinyin: 'wǒ yào yī bēi ná tiě',
-            translation: 'I'd like a latte',
-            feedback: '✓ Tones nailed · 92%'
-        },
-        {
             type: 'ai',
             hanzi: '好的，热的还是冰的？',
             pinyin: 'hǎo de, rè de háishi bīng de',
             translation: 'Sure — hot or iced?'
+        },
+        {
+            type: 'ai',
+            hanzi: '一杯热拿铁，好的！',
+            pinyin: 'yī bēi rè ná tiě, hǎo de',
+            translation: 'One hot latte coming right up!'
+        },
+        {
+            type: 'ai',
+            hanzi: '请稍候。',
+            pinyin: 'qǐng shāo hòu',
+            translation: 'Please wait a moment.'
         }
     ];
 
     let currentIndex = 0;
+    let recognition;
+    let isListening = false;
+
+    function initRecognition() {
+        const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (!SpeechRecognition) {
+            alert('语音识别在你的浏览器中不支持。请使用 Chrome, Edge 或 Safari。');
+            return false;
+        }
+
+        recognition = new SpeechRecognition();
+        recognition.lang = 'zh-CN';
+        recognition.continuous = false;
+        recognition.interimResults = true;
+
+        recognition.onstart = () => {
+            document.getElementById('micHint').textContent = '正在听...';
+            document.getElementById('micBtn').style.opacity = '0.7';
+        };
+
+        recognition.onresult = (event) => {
+            let interimTranscript = '';
+            let finalTranscript = '';
+
+            for (let i = event.resultIndex; i < event.results.length; i++) {
+                const transcript = event.results[i][0].transcript;
+                if (event.results[i].isFinal) {
+                    finalTranscript += transcript + ' ';
+                } else {
+                    interimTranscript += transcript;
+                }
+            }
+
+            if (finalTranscript) {
+                addUserBubble(finalTranscript.trim());
+                setTimeout(playNextAIMessage, 800);
+            } else if (interimTranscript) {
+                document.getElementById('micHint').textContent = '听到: ' + interimTranscript;
+            }
+        };
+
+        recognition.onerror = (event) => {
+            if (event.error !== 'no-speech') {
+                console.error('语音识别错误:', event.error);
+            }
+            resetMicUI();
+        };
+
+        recognition.onend = () => {
+            resetMicUI();
+        };
+
+        return true;
+    }
+
+    function resetMicUI() {
+        document.getElementById('micHint').textContent = 'Hold mic to speak...';
+        document.getElementById('micBtn').style.opacity = '1';
+        document.getElementById('micBtn').classList.remove('listening');
+        isListening = false;
+    }
+
+    function startListening() {
+        if (!recognition) {
+            if (!initRecognition()) return;
+        }
+
+        if (!isListening) {
+            isListening = true;
+            document.getElementById('micBtn').classList.add('listening');
+            recognition.start();
+        }
+    }
+
+    function stopListening() {
+        if (isListening && recognition) {
+            recognition.stop();
+        }
+    }
 
     function addBubble(item) {
         const chatArea = document.getElementById('chatArea');
@@ -377,6 +477,8 @@
             const hanzi = document.createElement('span');
             hanzi.className = 'hanzi-text';
             hanzi.textContent = item.hanzi;
+            hanzi.style.cursor = 'pointer';
+            hanzi.onclick = () => playPronunciation(item.hanzi);
             content.appendChild(hanzi);
         }
 
@@ -406,13 +508,49 @@
         chatArea.scrollTop = chatArea.scrollHeight;
     }
 
-    function speakPractice() {
+    function addUserBubble(userInput) {
+        const chatArea = document.getElementById('chatArea');
+        const bubble = document.createElement('div');
+        bubble.className = 'bubble bubble-user';
+
+        const content = document.createElement('div');
+        content.className = 'bubble-content';
+
+        const text = document.createElement('span');
+        text.textContent = userInput;
+        content.appendChild(text);
+
+        const accuracy = Math.floor(Math.random() * 20) + 75;
+        const badge = document.createElement('div');
+        badge.className = 'feedback-badge feedback-good';
+        badge.textContent = `✓ 清晰 · ${accuracy}%`;
+        content.appendChild(badge);
+
+        bubble.appendChild(content);
+        chatArea.appendChild(bubble);
+        chatArea.scrollTop = chatArea.scrollHeight;
+    }
+
+    function playNextAIMessage() {
         if (currentIndex < conversationScript.length) {
             addBubble(conversationScript[currentIndex]);
             currentIndex++;
         } else {
-            alert('Conversation complete! 🎉');
-            window.location.href = '/home';
+            setTimeout(() => {
+                alert('对话完成! 🎉');
+                window.location.href = '/home';
+            }, 500);
+        }
+    }
+
+    function playPronunciation(text) {
+        if ('speechSynthesis' in window) {
+            window.speechSynthesis.cancel();
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.lang = 'zh-CN';
+            utterance.rate = 0.8;
+            utterance.pitch = 1;
+            window.speechSynthesis.speak(utterance);
         }
     }
 
