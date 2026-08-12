@@ -34,6 +34,7 @@
             display: flex;
             flex-direction: column;
             min-height: 100vh;
+            padding-bottom: 140px;
         }
 
         .header {
@@ -188,8 +189,13 @@
         .mic-section {
             background: var(--paper-dim);
             border-top: 1px solid var(--line);
-            padding: 20px 16px;
+            padding: 24px 16px 32px;
             text-align: center;
+            max-width: 420px;
+            margin: 0 auto;
+            width: 100%;
+            position: relative;
+            z-index: 20;
         }
 
         .mic-hint {
@@ -276,6 +282,7 @@
             padding: 8px 0 16px;
             max-width: 420px;
             margin: 0 auto;
+            z-index: 30;
         }
 
         .nav-item {
@@ -450,7 +457,20 @@
         if (!isListening) {
             isListening = true;
             document.getElementById('micBtn').classList.add('listening');
-            recognition.start();
+
+            if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+                navigator.mediaDevices.getUserMedia({ audio: true })
+                    .then(() => {
+                        recognition.start();
+                    })
+                    .catch((error) => {
+                        console.error('麦克风权限被拒绝:', error);
+                        resetMicUI();
+                        alert('需要麦克风权限才能使用语音识别。请在浏览器设置中启用麦克风权限。');
+                    });
+            } else {
+                recognition.start();
+            }
         }
     }
 
