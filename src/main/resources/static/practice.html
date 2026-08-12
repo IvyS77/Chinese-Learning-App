@@ -34,7 +34,7 @@
             display: flex;
             flex-direction: column;
             min-height: 100vh;
-            padding-bottom: 140px;
+            padding-bottom: 180px;
         }
 
         .header {
@@ -82,7 +82,7 @@
             display: flex;
             flex-direction: column;
             overflow-y: auto;
-            padding: 20px 16px;
+            padding: 20px 16px 180px 16px;
             max-width: 420px;
             margin: 0 auto;
             width: 100%;
@@ -189,12 +189,15 @@
         .mic-section {
             background: var(--paper-dim);
             border-top: 1px solid var(--line);
-            padding: 24px 16px 32px;
+            padding: 20px 16px 28px;
             text-align: center;
+            position: fixed;
+            bottom: 70px;
+            left: 0;
+            right: 0;
             max-width: 420px;
             margin: 0 auto;
             width: 100%;
-            position: relative;
             z-index: 20;
         }
 
@@ -403,16 +406,20 @@
         recognition.interimResults = true;
 
         recognition.onstart = () => {
-            document.getElementById('micHint').textContent = '正在听...';
+            console.log('Recognition started');
+            document.getElementById('micHint').textContent = '正在听你说...';
             document.getElementById('micBtn').style.opacity = '0.7';
         };
 
         recognition.onresult = (event) => {
+            console.log('onresult event:', event);
             let interimTranscript = '';
             let finalTranscript = '';
 
             for (let i = event.resultIndex; i < event.results.length; i++) {
                 const transcript = event.results[i][0].transcript;
+                console.log('Transcript:', transcript, 'isFinal:', event.results[i].isFinal);
+
                 if (event.results[i].isFinal) {
                     finalTranscript += transcript + ' ';
                 } else {
@@ -420,19 +427,31 @@
                 }
             }
 
-            if (finalTranscript) {
+            if (finalTranscript.trim()) {
+                console.log('Final transcript:', finalTranscript);
                 addUserBubble(finalTranscript.trim());
                 setTimeout(playNextAIMessage, 800);
             } else if (interimTranscript) {
+                console.log('Interim transcript:', interimTranscript);
                 document.getElementById('micHint').textContent = '听到: ' + interimTranscript;
             }
         };
 
         recognition.onerror = (event) => {
-            if (event.error !== 'no-speech') {
-                console.error('语音识别错误:', event.error);
-            }
+            console.error('语音识别错误:', event.error);
             resetMicUI();
+
+            const errorMap = {
+                'network': '网络连接错误',
+                'no-speech': '没有检测到声音，请再试一次',
+                'audio-capture': '无法访问麦克风。请检查权限设置。',
+                'not-allowed': '麦克风权限被拒绝。请在浏览器设置中启用。'
+            };
+
+            const errorMsg = errorMap[event.error] || '语音识别出错: ' + event.error;
+            if (event.error !== 'no-speech') {
+                document.getElementById('micHint').textContent = errorMsg;
+            }
         };
 
         recognition.onend = () => {
@@ -450,27 +469,32 @@
     }
 
     function startListening() {
+        console.log('startListening called');
+
         if (!recognition) {
-            if (!initRecognition()) return;
+            console.log('Initializing recognition...');
+            if (!initRecognition()) {
+                alert('你的浏览器不支持语音识别。请使用 Chrome, Edge 或 Safari。');
+                return;
+            }
         }
 
-        if (!isListening) {
-            isListening = true;
-            document.getElementById('micBtn').classList.add('listening');
+        if (isListening) {
+            console.log('Already listening');
+            return;
+        }
 
-            if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
-                navigator.mediaDevices.getUserMedia({ audio: true })
-                    .then(() => {
-                        recognition.start();
-                    })
-                    .catch((error) => {
-                        console.error('麦克风权限被拒绝:', error);
-                        resetMicUI();
-                        alert('需要麦克风权限才能使用语音识别。请在浏览器设置中启用麦克风权限。');
-                    });
-            } else {
-                recognition.start();
-            }
+        isListening = true;
+        document.getElementById('micBtn').classList.add('listening');
+        document.getElementById('micHint').textContent = '请求权限中...';
+
+        try {
+            console.log('Starting recognition...');
+            recognition.start();
+        } catch (error) {
+            console.error('Failed to start recognition:', error);
+            resetMicUI();
+            alert('无法启动语音识别。请重试或检查浏览器设置。');
         }
     }
 
