@@ -396,7 +396,7 @@
     function initRecognition() {
         const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
         if (!SpeechRecognition) {
-            alert('语音识别在你的浏览器中不支持。请使用 Chrome, Edge 或 Safari。');
+            alert('Speech recognition not supported. Please use Chrome, Edge or Safari.');
             return false;
         }
 
@@ -407,7 +407,7 @@
 
         recognition.onstart = () => {
             console.log('Recognition started');
-            document.getElementById('micHint').textContent = '正在听你说...';
+            document.getElementById('micHint').textContent = 'Listening...';
             document.getElementById('micBtn').style.opacity = '0.7';
         };
 
@@ -433,22 +433,22 @@
                 setTimeout(playNextAIMessage, 800);
             } else if (interimTranscript) {
                 console.log('Interim transcript:', interimTranscript);
-                document.getElementById('micHint').textContent = '听到: ' + interimTranscript;
+                document.getElementById('micHint').textContent = 'Hearing: ' + interimTranscript;
             }
         };
 
         recognition.onerror = (event) => {
-            console.error('语音识别错误:', event.error);
+            console.error('Speech recognition error:', event.error);
             resetMicUI();
 
             const errorMap = {
-                'network': '网络连接错误',
-                'no-speech': '没有检测到声音，请再试一次',
-                'audio-capture': '无法访问麦克风。请检查权限设置。',
-                'not-allowed': '麦克风权限被拒绝。请在浏览器设置中启用。'
+                'network': 'Network error',
+                'no-speech': 'No sound detected, try again',
+                'audio-capture': 'Cannot access microphone. Check permissions.',
+                'not-allowed': 'Microphone permission denied. Enable in settings.'
             };
 
-            const errorMsg = errorMap[event.error] || '语音识别出错: ' + event.error;
+            const errorMsg = errorMap[event.error] || 'Speech error: ' + event.error;
             if (event.error !== 'no-speech') {
                 document.getElementById('micHint').textContent = errorMsg;
             }
@@ -462,7 +462,7 @@
     }
 
     function resetMicUI() {
-        document.getElementById('micHint').textContent = 'Hold mic to speak...';
+        document.getElementById('micHint').textContent = 'Hold to speak...';
         document.getElementById('micBtn').style.opacity = '1';
         document.getElementById('micBtn').classList.remove('listening');
         isListening = false;
@@ -474,7 +474,7 @@
         if (!recognition) {
             console.log('Initializing recognition...');
             if (!initRecognition()) {
-                alert('你的浏览器不支持语音识别。请使用 Chrome, Edge 或 Safari。');
+                alert('Speech recognition not supported. Please use Chrome, Edge or Safari.');
                 return;
             }
         }
@@ -486,7 +486,7 @@
 
         isListening = true;
         document.getElementById('micBtn').classList.add('listening');
-        document.getElementById('micHint').textContent = '请求权限中...';
+        document.getElementById('micHint').textContent = 'Requesting permission...';
 
         try {
             console.log('Starting recognition...');
@@ -494,7 +494,7 @@
         } catch (error) {
             console.error('Failed to start recognition:', error);
             resetMicUI();
-            alert('无法启动语音识别。请重试或检查浏览器设置。');
+            alert('Failed to start speech recognition. Please retry or check browser settings.');
         }
     }
 
@@ -567,7 +567,7 @@
         const accuracy = Math.floor(Math.random() * 20) + 75;
         const badge = document.createElement('div');
         badge.className = 'feedback-badge feedback-good';
-        badge.textContent = `✓ 清晰 · ${accuracy}%`;
+        badge.textContent = `✓ Clear · ${accuracy}%`;
         content.appendChild(badge);
 
         bubble.appendChild(content);
@@ -581,7 +581,7 @@
             currentIndex++;
         } else {
             setTimeout(() => {
-                alert('对话完成! 🎉');
+                alert('Conversation complete! 🎉');
                 window.location.href = '/home';
             }, 500);
         }
