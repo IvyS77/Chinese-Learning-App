@@ -1,20 +1,25 @@
 package com.chineselearningapp.service;
 
 import com.chineselearningapp.dto.AddWordsRequest;
+import com.chineselearningapp.entity.Category;
 import com.chineselearningapp.entity.Word;
+import com.chineselearningapp.repository.CategoryRepository;
 import com.chineselearningapp.repository.WordRepository;
 import org.springframework.stereotype.Service;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.stream.Collectors;
 
 @Service
 public class WordService {
 
     private final WordRepository wordRepository;
+    private final CategoryRepository categoryRepository;
 
-    public WordService(WordRepository wordRepository) {
+    public WordService(WordRepository wordRepository, CategoryRepository categoryRepository) {
         this.wordRepository = wordRepository;
+        this.categoryRepository = categoryRepository;
     }
 
     public List<Word> addWordsFromText(String text) {
@@ -76,7 +81,22 @@ public class WordService {
     }
 
     public void deleteWord(Long id) {
-        wordRepository.deleteById(id);
+        Word word = wordRepository.findById(id).orElse(null);
+        if (word == null) {
+            return;
+        }
+
+        List<Category> categories = categoryRepository.findAll();
+        for (Category category : categories) {
+            if (category.getWords() != null) {
+                category.getWords().removeIf(categoryWord ->
+                        categoryWord != null && Objects.equals(categoryWord.getId(), word.getId())
+                );
+                categoryRepository.save(category);
+            }
+        }
+
+        wordRepository.delete(word);
     }
 
     public int getTotalWordCount() {
@@ -100,6 +120,23 @@ public class WordService {
         }
         if (word.getDefinition() != null) {
             word.setDefinition(word.getDefinition().trim());
+        }
+
+        return wordRepository.save(word);
+    }
+
+    public Word updateWord(Long id, String pinyin, String definition) {
+        Word word = wordRepository.findById(id).orElse(null);
+
+        if (word == null) {
+            return null;
+        }
+
+        if (pinyin != null && !pinyin.trim().isEmpty()) {
+            word.setPinyin(pinyin.trim());
+        }
+        if (definition != null && !definition.trim().isEmpty()) {
+            word.setDefinition(definition.trim());
         }
 
         return wordRepository.save(word);

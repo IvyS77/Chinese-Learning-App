@@ -86,7 +86,7 @@
             max-width: 420px;
             margin: 0 auto;
             width: 100%;
-            padding-bottom: 200px;
+            padding-bottom: 320px;
         }
 
         .bubble {
@@ -200,17 +200,14 @@
         }
 
         .mic-section {
-            background: var(--paper-dim);
-            border-top: 1px solid var(--line);
-            border-bottom: 1px solid var(--line);
+            background: transparent;
+            border-top: none;
             padding: 20px 16px;
             text-align: center;
             width: 100%;
             max-width: 420px;
             margin: 0 auto;
             flex-shrink: 0;
-            order: -1;
-            transform: translateY(-80px);
         }
 
         .mic-hint {
@@ -290,7 +287,7 @@
             border-top: 1px solid var(--line);
             display: flex;
             justify-content: space-around;
-            padding: 10px 0 20px;
+            padding: 12px 0 20px;
             width: 100%;
             max-width: 420px;
             margin: 0 auto;
@@ -333,8 +330,8 @@
 <div class="header">
     <span class="back-btn" onclick="window.history.back()">←</span>
     <div class="header-title">
-        <div class="header-main">Order a coffee</div>
-        <div class="header-sub">Scenario · AI barista</div>
+        <div class="header-main">Shuō · Practice</div>
+        <div class="header-sub">Free conversation · AI companion</div>
     </div>
     <span style="width: 20px;"></span>
 </div>
@@ -403,6 +400,47 @@
     let currentIndex = 0;
     let recognition;
     let isListening = false;
+    let silenceTimeout;
+
+    // Convert numeric tone marks to diacritic marks (e.g., "ni3" -> "nǐ")
+    function convertPinyinToToneMarks(pinyin) {
+        const toneMarks = {
+            'a': ['a', 'ā', 'á', 'ǎ', 'à'],
+            'e': ['e', 'ē', 'é', 'ě', 'è'],
+            'i': ['i', 'ī', 'í', 'ǐ', 'ì'],
+            'o': ['o', 'ō', 'ó', 'ǒ', 'ò'],
+            'u': ['u', 'ū', 'ú', 'ǔ', 'ù'],
+            'ü': ['ü', 'ǖ', 'ǘ', 'ǚ', 'ǜ'],
+            'v': ['ü', 'ǖ', 'ǘ', 'ǚ', 'ǜ'],
+            'n': ['n', 'n̄', 'ń', 'ň', 'ǹ'],
+            'm': ['m', 'm̄', 'ḿ', 'm̌', 'ḿ']
+        };
+
+        return pinyin.replace(/([a-züv]+)([1-5])?/g, function(match, syllable, tone) {
+            if (!tone) return match;
+
+            const toneNum = parseInt(tone);
+            let targetVowel = '';
+
+            // Find which vowel should get the tone mark
+            if (syllable.match(/[ae]/)) {
+                targetVowel = syllable.match(/[ae]/)[0];
+            } else if (syllable.match(/ou/)) {
+                targetVowel = 'o';
+            } else if (syllable.match(/[iuü]/)) {
+                // Use last vowel
+                const vowels = syllable.match(/[iuü]/g);
+                targetVowel = vowels[vowels.length - 1];
+            }
+
+            if (!targetVowel || !toneMarks[targetVowel]) {
+                return match;
+            }
+
+            const markedVowel = toneMarks[targetVowel][toneNum];
+            return syllable.replace(new RegExp(targetVowel), markedVowel);
+        });
+    }
 
     function initRecognition() {
         const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -440,8 +478,9 @@
 
             if (finalTranscript.trim()) {
                 console.log('Final transcript:', finalTranscript);
+                if (silenceTimeout) clearTimeout(silenceTimeout);
                 addUserBubble(finalTranscript.trim());
-                setTimeout(playNextAIMessage, 800);
+                recognition.stop();
             } else if (interimTranscript) {
                 console.log('Interim transcript:', interimTranscript);
                 document.getElementById('micHint').textContent = 'Hearing: ' + interimTranscript;
@@ -473,6 +512,7 @@
     }
 
     function resetMicUI() {
+        if (silenceTimeout) clearTimeout(silenceTimeout);
         document.getElementById('micHint').textContent = 'Hold to speak...';
         document.getElementById('micBtn').style.opacity = '1';
         document.getElementById('micBtn').classList.remove('listening');
@@ -499,17 +539,30 @@
         document.getElementById('micBtn').classList.add('listening');
         document.getElementById('micHint').textContent = 'Requesting permission...';
 
+        // Clear any previous timeout
+        if (silenceTimeout) clearTimeout(silenceTimeout);
+
+        // Set a timeout to auto-stop after 8 seconds if no final result
+        silenceTimeout = setTimeout(() => {
+            console.log('Silence timeout - stopping recognition');
+            if (recognition && isListening) {
+                recognition.stop();
+            }
+        }, 8000);
+
         try {
             console.log('Starting recognition...');
             recognition.start();
         } catch (error) {
             console.error('Failed to start recognition:', error);
+            if (silenceTimeout) clearTimeout(silenceTimeout);
             resetMicUI();
             alert('Failed to start speech recognition. Please retry or check browser settings.');
         }
     }
 
     function stopListening() {
+        if (silenceTimeout) clearTimeout(silenceTimeout);
         if (isListening && recognition) {
             recognition.stop();
         }
@@ -540,7 +593,7 @@
         if (item.pinyin) {
             const pinyin = document.createElement('span');
             pinyin.className = 'pinyin-text';
-            pinyin.textContent = item.pinyin;
+            pinyin.textContent = convertPinyinToToneMarks(item.pinyin);
             content.appendChild(pinyin);
         }
 
@@ -584,9 +637,47 @@
         bubble.appendChild(content);
         chatArea.appendChild(bubble);
         chatArea.scrollTop = chatArea.scrollHeight;
+
+        // Send user input to backend and get AI response
+        getAIResponse(userInput);
+    }
+
+    function getAIResponse(userInput) {
+        // Show loading state
+        document.getElementById('micHint').textContent = 'Getting response...';
+
+        fetch('/api/practice/respond', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+                userInput: userInput,
+                scenario: 'Order a coffee'
+            })
+        })
+        .then(response => response.json())
+        .then(data => {
+            console.log('AI Response:', data);
+            // Add AI response bubble
+            addBubble({
+                type: 'ai',
+                hanzi: data.hanzi,
+                pinyin: data.pinyin,
+                translation: data.translation
+            });
+            resetMicUI();
+        })
+        .catch(error => {
+            console.error('Error getting AI response:', error);
+            document.getElementById('micHint').textContent = 'Error getting response';
+            resetMicUI();
+        });
     }
 
     function playNextAIMessage() {
+        // This function is now replaced by getAIResponse for dynamic AI
+        // Kept for backward compatibility
         if (currentIndex < conversationScript.length) {
             addBubble(conversationScript[currentIndex]);
             currentIndex++;

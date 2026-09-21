@@ -412,7 +412,7 @@
                 </div>
                 <div class="vocab-info">
                     <div class="vocab-meaning">${escapeHtml(word.word)}</div>
-                    <div class="vocab-trans">${word.definition || 'No definition yet'}</div>
+                    <div class="vocab-trans" onclick="editDefinition(${word.id}, '${escapeHtml(word.definition || '')}', '${escapeHtml(word.word)}')" style="cursor: pointer; color: ${word.definition ? 'var(--ink-soft)' : '#D4A94F'}; font-weight: ${word.definition ? 'normal' : '600'};">${word.definition || 'Add definition...'}</div>
                 </div>
                 <div class="vocab-actions">
                     <button class="action-btn" onclick="copyWord('${escapeHtml(word.word)}')">Copy</button>
@@ -426,6 +426,47 @@
     function showEmpty() {
         document.getElementById('vocabList').style.display = 'none';
         document.getElementById('emptyState').style.display = 'block';
+    }
+
+    function showToast(message, type = 'success') {
+        let toast = document.getElementById('toast');
+        if (!toast) {
+            toast = document.createElement('div');
+            toast.id = 'toast';
+            toast.style.position = 'fixed';
+            toast.style.right = '16px';
+            toast.style.bottom = '84px';
+            toast.style.padding = '10px 14px';
+            toast.style.borderRadius = '999px';
+            toast.style.fontSize = '13px';
+            toast.style.fontWeight = '600';
+            toast.style.boxShadow = '0 8px 24px rgba(0,0,0,0.12)';
+            toast.style.opacity = '0';
+            toast.style.transform = 'translateY(8px)';
+            toast.style.transition = 'all 0.2s ease';
+            toast.style.zIndex = '9999';
+            toast.style.maxWidth = '260px';
+            document.body.appendChild(toast);
+        }
+
+        const colors = {
+            success: { bg: 'rgba(74, 122, 109, 0.96)', color: '#fff' },
+            danger: { bg: 'rgba(193, 68, 43, 0.96)', color: '#fff' },
+            warning: { bg: 'rgba(212, 169, 79, 0.96)', color: '#fff' }
+        };
+
+        const palette = colors[type] || colors.success;
+        toast.textContent = message;
+        toast.style.background = palette.bg;
+        toast.style.color = palette.color;
+        toast.style.opacity = '1';
+        toast.style.transform = 'translateY(0)';
+
+        clearTimeout(toast.timeoutId);
+        toast.timeoutId = setTimeout(() => {
+            toast.style.opacity = '0';
+            toast.style.transform = 'translateY(8px)';
+        }, 2200);
     }
 
     function escapeHtml(text) {
@@ -450,8 +491,39 @@
         }
     }
 
+    async function editDefinition(id, currentDef, wordText) {
+        const newDef = prompt(`Add or edit definition for "${wordText}":`, currentDef);
+
+        if (newDef === null) return; // User cancelled
+
+        try {
+            const response = await fetch(`/api/words/${id}`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ definition: newDef })
+            });
+
+            const data = await response.json();
+            if (data.success) {
+                // Update local word
+                const word = allWords.find(w => w.id === id);
+                if (word) {
+                    word.definition = newDef;
+                    renderWords(allWords);
+                }
+            } else {
+                alert('Error updating definition: ' + data.message);
+            }
+        } catch (error) {
+            console.error('Error updating definition:', error);
+            alert('Error updating definition');
+        }
+    }
+
     async function deleteWord(id) {
-        if (!confirm('Delete this word?')) return;
+        const wordToDelete = allWords.find(w => w.id === id);
+        const confirmText = wordToDelete ? `Delete "${wordToDelete.word}" and remove it from all categories?` : 'Delete this word?';
+        if (!confirm(confirmText)) return;
 
         try {
             const response = await fetch(`/api/words/${id}`, { method: 'DELETE' });
@@ -459,11 +531,16 @@
 
             if (data.success) {
                 allWords = allWords.filter(w => w.id !== id);
-                document.getElementById('totalCount').textContent = data.totalWords || 0;
+                const nextCount = allWords.length;
+                document.getElementById('totalCount').textContent = nextCount;
                 renderWords(allWords);
+                showToast(data.message || 'Word deleted successfully', 'success');
+            } else {
+                showToast(data.message || 'Delete failed', 'danger');
             }
         } catch (error) {
             console.error('Error deleting word:', error);
+            showToast('Delete failed', 'danger');
         }
     }
 

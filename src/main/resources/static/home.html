@@ -67,13 +67,43 @@
         }
 
         .greeting-section {
-            margin-bottom: 28px;
+            margin-bottom: 20px;
         }
 
-        .greeting-text {
+        .greeting-content {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .greeting-emoji {
+            font-size: 32px;
+            flex-shrink: 0;
+        }
+
+        .greeting-text-block {
+            flex: 1;
+        }
+
+        .greeting-hanzi {
             font-family: 'Fraunces', serif;
-            font-size: 28px;
-            margin-bottom: 4px;
+            font-size: 22px;
+            font-weight: 600;
+            margin-bottom: 2px;
+            line-height: 1.2;
+        }
+
+        .greeting-pinyin {
+            font-size: 11px;
+            color: var(--ink-soft);
+            margin-bottom: 2px;
+            letter-spacing: 0.05em;
+        }
+
+        .greeting-translation {
+            font-size: 12px;
+            color: var(--ink-soft);
+            font-style: italic;
         }
 
         .streak-badge {
@@ -85,8 +115,15 @@
             border-radius: 100px;
             padding: 8px 14px;
             font-size: 13px;
-            font-weight: 600;
-            margin-top: 12px;
+            font-weight: 700;
+            color: var(--ink);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+            transition: all 0.2s ease;
+        }
+
+        .streak-badge:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
         }
 
         .card {
@@ -153,6 +190,58 @@
             position: relative;
             z-index: 1;
             line-height: 1.5;
+        }
+
+        .hero-conversation {
+            background: rgba(255, 255, 255, 0.15);
+            border-radius: 12px;
+            padding: 14px;
+            margin-bottom: 14px;
+            position: relative;
+            z-index: 1;
+            font-size: 12px;
+            line-height: 1.6;
+        }
+
+        .conversation-line {
+            margin-bottom: 10px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .conversation-line:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+            padding-bottom: 0;
+        }
+
+        .conversation-speaker {
+            font-weight: 600;
+            font-size: 11px;
+            opacity: 0.9;
+            display: block;
+            margin-bottom: 3px;
+        }
+
+        .conversation-hanzi {
+            font-family: 'Noto Serif SC', serif;
+            font-size: 13px;
+            display: block;
+            margin-bottom: 2px;
+        }
+
+        .conversation-pinyin {
+            font-size: 10px;
+            opacity: 0.75;
+            display: block;
+            margin-bottom: 2px;
+        }
+
+        .conversation-translation {
+            font-size: 11px;
+            opacity: 0.7;
+            font-style: italic;
+            display: block;
         }
 
         .btn-start {
@@ -315,16 +404,27 @@
 
 <div class="container">
     <div class="greeting-section">
-        <div class="greeting-text">早上好 👋</div>
-        <div class="streak-badge">🔥 <span id="streakDays">0</span> days</div>
+        <div class="greeting-content">
+            <span class="greeting-emoji" id="greetingEmoji">☀️</span>
+            <div class="greeting-text-block">
+                <div class="greeting-hanzi" id="greetingHanzi">早上好</div>
+                <div class="greeting-pinyin" id="greetingPinyin">zǎo shang hǎo</div>
+                <div class="greeting-translation" id="greetingTranslation">Good morning</div>
+            </div>
+            <div class="streak-badge">🔥 <span id="streakDays">0</span></div>
+        </div>
     </div>
 
-    <div class="hero-card card" onclick="window.location.href='/practice'">
+    <div class="hero-card card">
         <div class="hero-tag">Today's conversation</div>
-        <div class="hero-title">Order a coffee</div>
-        <div class="hero-hanzi">在咖啡馆点单</div>
+        <div class="hero-title" id="todayTitle">Free Chat</div>
+        <div class="hero-hanzi" id="todayHanzi">自由对话</div>
+        <div class="hero-conversation" id="todayConversation">
+            <div class="conversation-line ai">You: 你好</div>
+            <div class="conversation-line user">AI: 你好！很高兴见到你</div>
+        </div>
         <div class="hero-sub">Practice with AI · ~5 min</div>
-        <button class="btn-start">Start speaking →</button>
+        <button class="btn-start" onclick="window.location.href='/practice'">Start speaking →</button>
     </div>
 
     <span class="section-label">Pinyin basics</span>
@@ -383,17 +483,241 @@
 </div>
 
 <script>
+    // Daily conversation topics with sample dialogues
+    const dailyTopics = [
+        {
+            title: "Free Chat",
+            hanzi: "自由对话",
+            conversation: [
+                { user: true, text: "你好", pinyin: "ni3 hao3", translation: "Hello" },
+                { user: false, text: "你好！很高兴见到你", pinyin: "ni3 hao3! hen3 gao1 xing4 jian4 dao4 ni3", translation: "Hello! Nice to meet you" }
+            ]
+        },
+        {
+            title: "Weather Talk",
+            hanzi: "天气讨论",
+            conversation: [
+                { user: true, text: "最近天气怎么样？", pinyin: "zui4 jin4 tian1 qi4 zen3 me yang4?", translation: "How's the weather lately?" },
+                { user: false, text: "天气很好，很适合出去走走", pinyin: "tian1 qi4 hen3 hao3, hen3 shi4 he2 chu1 qu4 zou3 zou3", translation: "The weather is nice, perfect for going out" }
+            ]
+        },
+        {
+            title: "Daily Plans",
+            hanzi: "日常计划",
+            conversation: [
+                { user: true, text: "你今天有什么计划？", pinyin: "ni3 jin1 tian1 you3 shen2 me ji4 hua4?", translation: "What are your plans for today?" },
+                { user: false, text: "我计划学习中文，然后去散步", pinyin: "wo3 ji4 hua4 xue2 xi2 zhong1 wen2, ran2 hou4 qu4 san3 bu4", translation: "I plan to study Chinese, then go for a walk" }
+            ]
+        },
+        {
+            title: "Food Chat",
+            hanzi: "美食讨论",
+            conversation: [
+                { user: true, text: "你喜欢吃什么？", pinyin: "ni3 xi3 huan1 chi1 shen2 me?", translation: "What do you like to eat?" },
+                { user: false, text: "我喜欢吃米饭和蔬菜", pinyin: "wo3 xi3 huan1 chi1 mi3 fan4 he2 shu1 cai4", translation: "I like to eat rice and vegetables" }
+            ]
+        },
+        {
+            title: "Travel Stories",
+            hanzi: "旅游故事",
+            conversation: [
+                { user: true, text: "你去过哪些地方？", pinyin: "ni3 qu4 guo4 na3 xie1 di4 fang1?", translation: "What places have you been to?" },
+                { user: false, text: "我去过北京、上海和杭州", pinyin: "wo3 qu4 guo4 bei3 jing1, shang4 hai3 he2 hang2 zhou1", translation: "I've been to Beijing, Shanghai, and Hangzhou" }
+            ]
+        },
+        {
+            title: "Hobbies",
+            hanzi: "爱好分享",
+            conversation: [
+                { user: true, text: "你的爱好是什么？", pinyin: "ni3 de ai4 hao4 shi4 shen2 me?", translation: "What are your hobbies?" },
+                { user: false, text: "我喜欢读书、听音乐和运动", pinyin: "wo3 xi3 huan1 du2 shu1, ting1 yin1 yue4 he2 yun4 dong4", translation: "I like reading, listening to music, and sports" }
+            ]
+        },
+        {
+            title: "Movie Talk",
+            hanzi: "电影讨论",
+            conversation: [
+                { user: true, text: "你最近看过什么电影？", pinyin: "ni3 zui4 jin4 kan4 guo4 shen2 me dian4 ying3?", translation: "What movies have you watched recently?" },
+                { user: false, text: "我看了一部很有趣的中文电影", pinyin: "wo3 kan4 le yi2 bu4 hen3 you3 qu4 de zhong1 wen2 dian4 ying3", translation: "I watched a very interesting Chinese movie" }
+            ]
+        },
+        {
+            title: "Book Chat",
+            hanzi: "读书分享",
+            conversation: [
+                { user: true, text: "你在读什么书？", pinyin: "ni3 zai4 du2 shen2 me shu1?", translation: "What book are you reading?" },
+                { user: false, text: "我在读一本关于中国文化的书", pinyin: "wo3 zai4 du2 yi2 ben3 guan1 yu2 zhong1 guo2 wen2 hua4 de shu1", translation: "I'm reading a book about Chinese culture" }
+            ]
+        },
+        {
+            title: "Sports",
+            hanzi: "运动话题",
+            conversation: [
+                { user: true, text: "你喜欢什么运动？", pinyin: "ni3 xi3 huan1 shen2 me yun4 dong4?", translation: "What sports do you like?" },
+                { user: false, text: "我喜欢跑步和打篮球", pinyin: "wo3 xi3 huan1 pao3 bu4 he2 da3 lan2 qiu2", translation: "I like running and playing basketball" }
+            ]
+        },
+        {
+            title: "Music",
+            hanzi: "音乐分享",
+            conversation: [
+                { user: true, text: "你喜欢听什么音乐？", pinyin: "ni3 xi3 huan1 ting1 shen2 me yin1 yue4?", translation: "What music do you like to listen to?" },
+                { user: false, text: "我喜欢听古典音乐和民乐", pinyin: "wo3 xi3 huan1 ting1 gu3 dian3 yin1 yue4 he2 min2 yue4", translation: "I like classical music and folk music" }
+            ]
+        },
+        {
+            title: "Learning",
+            hanzi: "学习经验",
+            conversation: [
+                { user: true, text: "你是怎么学中文的？", pinyin: "ni3 shi4 zen3 me xue2 zhong1 wen2 de?", translation: "How do you study Chinese?" },
+                { user: false, text: "我通过听、说、读、写来学习", pinyin: "wo3 tong1 guo4 ting1, shuo1, du2, xie3 lai2 xue2 xi2", translation: "I study through listening, speaking, reading, and writing" }
+            ]
+        },
+        {
+            title: "Dreams",
+            hanzi: "梦想分享",
+            conversation: [
+                { user: true, text: "你的梦想是什么？", pinyin: "ni3 de meng4 xiang3 shi4 shen2 me?", translation: "What is your dream?" },
+                { user: false, text: "我的梦想是能流利地说中文", pinyin: "wo3 de meng4 xiang3 shi4 neng2 liu2 li4 di4 shuo1 zhong1 wen2", translation: "My dream is to speak Chinese fluently" }
+            ]
+        },
+    ];
+
+    // Get today's topic based on date
+    function getTodaysTopic() {
+        const today = new Date();
+        const dayOfYear = Math.floor((today - new Date(today.getFullYear(), 0, 0)) / 1000 / 60 / 60 / 24);
+        return dailyTopics[dayOfYear % dailyTopics.length];
+    }
+
+    // Set today's conversation topic
+    const topic = getTodaysTopic();
+    document.getElementById('todayTitle').textContent = topic.title;
+    document.getElementById('todayHanzi').textContent = topic.hanzi;
+
+    // Convert numeric pinyin to tone marks
+    function convertPinyinToToneMarks(pinyin) {
+        const toneMarks = {
+            'a': ['a', 'ā', 'á', 'ǎ', 'à'],
+            'e': ['e', 'ē', 'é', 'ě', 'è'],
+            'i': ['i', 'ī', 'í', 'ǐ', 'ì'],
+            'o': ['o', 'ō', 'ó', 'ǒ', 'ò'],
+            'u': ['u', 'ū', 'ú', 'ǔ', 'ù'],
+            'ü': ['ü', 'ǖ', 'ǘ', 'ǚ', 'ǜ'],
+            'v': ['ü', 'ǖ', 'ǘ', 'ǚ', 'ǜ'],
+            'n': ['n', 'n̄', 'ń', 'ň', 'ǹ'],
+            'm': ['m', 'm̄', 'ḿ', 'm̌', 'ḿ']
+        };
+
+        let result = '';
+        let lastIndex = 0;
+        const regex = /([a-züv]+?)([1-5])/g;
+        let match;
+
+        while ((match = regex.exec(pinyin)) !== null) {
+            const syllable = match[1];
+            const tone = match[2];
+            const toneNum = parseInt(tone);
+
+            // Add text before this match
+            result += pinyin.substring(lastIndex, match.index);
+
+            // Tone 5 is light tone (neutral tone), no accent mark
+            if (toneNum === 5) {
+                result += syllable;
+            } else {
+                let targetVowel = '';
+
+                // Rule for tone mark placement in Mandarin pinyin
+                if (syllable.includes('a')) {
+                    targetVowel = 'a';
+                } else if (syllable.includes('e')) {
+                    targetVowel = 'e';
+                } else if (syllable.includes('ou')) {
+                    targetVowel = 'o';
+                } else if (syllable.includes('o')) {
+                    targetVowel = 'o';
+                } else if (syllable.includes('i')) {
+                    targetVowel = 'i';
+                } else if (syllable.includes('u')) {
+                    targetVowel = 'u';
+                } else if (syllable.includes('ü')) {
+                    targetVowel = 'ü';
+                } else if (syllable.includes('v')) {
+                    targetVowel = 'v';
+                }
+
+                if (targetVowel && toneMarks[targetVowel] && toneNum >= 1 && toneNum <= 4) {
+                    const markedVowel = toneMarks[targetVowel][toneNum];
+                    if (markedVowel) {
+                        result += syllable.replace(targetVowel, markedVowel);
+                    } else {
+                        result += syllable;
+                    }
+                } else {
+                    result += syllable;
+                }
+            }
+
+            lastIndex = match.index + match[0].length;
+        }
+
+        // Add remaining text
+        result += pinyin.substring(lastIndex);
+        return result;
+    }
+
+    // Display conversation with pinyin and translation
+    const conversationHtml = topic.conversation.map(line => {
+        const role = line.user ? 'user' : 'ai';
+        const speaker = line.user ? 'You' : 'AI';
+        return `<div class="conversation-line ${role}">
+            <span class="conversation-speaker">${speaker}:</span>
+            <span class="conversation-hanzi">${line.text}</span>
+            <span class="conversation-pinyin">${convertPinyinToToneMarks(line.pinyin)}</span>
+            <span class="conversation-translation">"${line.translation}"</span>
+        </div>`;
+    }).join('');
+    document.getElementById('todayConversation').innerHTML = conversationHtml;
+
+    // Get user email
+    const userEmail = localStorage.getItem('userEmail') || sessionStorage.getItem('userEmail') || 'anonymous';
+
+    // Check if logged in
+    if (!userEmail || userEmail === 'anonymous') {
+        window.location.href = '/index.html';
+    }
+
+    // Load greeting based on time of day
+    fetch('/api/usage/greeting')
+        .then(r => r.json())
+        .then(d => {
+            document.getElementById('greetingHanzi').textContent = d.greeting;
+            document.getElementById('greetingPinyin').textContent = convertPinyinToToneMarks(d.pinyin);
+            document.getElementById('greetingTranslation').textContent = d.translation;
+            document.getElementById('greetingEmoji').textContent = d.emoji;
+        })
+        .catch(e => console.log('Greeting API error:', e));
+
+    // Record user usage
+    fetch('/api/usage/record', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ userEmail: userEmail })
+    })
+        .then(r => r.json())
+        .then(d => {
+            document.getElementById('streakDays').textContent = d.streak;
+        })
+        .catch(e => console.log('Usage recording error:', e));
+
     // Load word count
     fetch('/api/words/count')
         .then(r => r.json())
         .then(d => {
             document.getElementById('totalWords').textContent = d.totalCount || 0;
-        });
-
-    // Check if logged in
-    if (!localStorage.getItem('userEmail') && !sessionStorage.getItem('userEmail')) {
-        window.location.href = '/index.html';
-    }
+        })
+        .catch(e => console.log('Word count error:', e));
 </script>
 
 </body>

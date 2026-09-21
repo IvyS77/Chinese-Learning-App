@@ -187,6 +187,12 @@
             border: 1px solid rgba(74, 122, 109, 0.2);
         }
 
+        .alert-warning {
+            background: rgba(212, 169, 79, 0.12);
+            color: #8D6A1C;
+            border: 1px solid rgba(212, 169, 79, 0.28);
+        }
+
         .alert-danger {
             background: rgba(193, 68, 43, 0.1);
             color: var(--seal);
@@ -357,11 +363,16 @@
     }
 
     async function autoFillForm(showFeedback = true) {
-        const hanzi = document.getElementById('hanzi').value.trim();
-        const pinyin = document.getElementById('pinyin').value.trim();
-        const definition = document.getElementById('definition').value.trim();
+        const hanziInput = document.getElementById('hanzi');
+        const pinyinInput = document.getElementById('pinyin');
+        const definitionInput = document.getElementById('definition');
 
-        if (!hanzi && !pinyin && !definition) {
+        const hanzi = hanziInput.value.trim();
+        const pinyin = pinyinInput.value.trim();
+        const definition = definitionInput.value.trim();
+
+        const hasAnyInput = hanzi || pinyin || definition;
+        if (!hasAnyInput) {
             if (showFeedback) showAlert('请输入汉字、拼音或英文', 'danger');
             return false;
         }
@@ -381,14 +392,54 @@
             const data = await response.json();
 
             if (data.success && data.data) {
-                if (data.data.hanzi) document.getElementById('hanzi').value = data.data.hanzi;
-                if (data.data.pinyin) document.getElementById('pinyin').value = data.data.pinyin;
-                if (data.data.english) document.getElementById('definition').value = data.data.english;
-                if (showFeedback) showAlert('✨ 已从词典自动填充', 'success');
+                let changed = 0;
+
+                const fillIfEmpty = (field, value) => {
+                    if (!field || !value) return false;
+                    const trimmedValue = value.trim();
+                    if (trimmedValue === '') return false;
+                    if (field.value.trim() === '') {
+                        field.value = trimmedValue;
+                        return true;
+                    }
+                    return false;
+                };
+
+                if (fillIfEmpty(hanziInput, data.data.hanzi)) {
+                    changed += 1;
+                }
+                if (fillIfEmpty(pinyinInput, data.data.pinyin)) {
+                    changed += 1;
+                }
+                if (fillIfEmpty(definitionInput, data.data.english)) {
+                    changed += 1;
+                }
+
+                if (!changed && showFeedback) {
+                    const currentHasAnyInput = hanziInput.value.trim() || pinyinInput.value.trim() || definitionInput.value.trim();
+                    if (currentHasAnyInput) {
+                        showAlert('已保留当前输入，只有空白项会被自动填充。', 'warning');
+                    } else {
+                        showAlert('未找到匹配结果，可手动填写拼音和英文定义', 'warning');
+                    }
+                    return true;
+                }
+
+                let successMsg = `✨ 已自动填充 ${changed} 项`;
+                if (!data.data.english || data.data.english.trim() === '') {
+                    successMsg = changed > 0
+                        ? `✓ 已补全剩余空白项，可自行补充英文定义`
+                        : '✓ 已生成拼音，可自行补充英文定义';
+                } else if (changed > 0) {
+                    successMsg = `✓ 已补全剩余空白项`;
+                }
+                if (showFeedback) showAlert(successMsg, 'success');
                 lastFillTime = Date.now();
                 return true;
             } else {
-                if (showFeedback) showAlert('词典中未找到，请自行输入', 'danger');
+                if (showFeedback) {
+                    showAlert('未找到匹配结果，可手动填写拼音和英文定义', 'warning');
+                }
                 return false;
             }
         } catch (error) {

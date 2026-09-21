@@ -81,6 +81,33 @@ public class WordController {
         return ResponseEntity.ok(response);
     }
 
+    @PutMapping("/{id}")
+    public ResponseEntity<Map<String, Object>> updateWord(@PathVariable Long id, @RequestBody Map<String, String> request) {
+        Map<String, Object> response = new HashMap<>();
+
+        try {
+            String definition = request.get("definition");
+            String pinyin = request.get("pinyin");
+
+            Word updatedWord = wordService.updateWord(id, pinyin, definition);
+
+            if (updatedWord != null) {
+                response.put("success", true);
+                response.put("message", "Word updated successfully");
+                response.put("word", updatedWord);
+                return ResponseEntity.ok(response);
+            } else {
+                response.put("success", false);
+                response.put("message", "Word not found");
+                return ResponseEntity.badRequest().body(response);
+            }
+        } catch (Exception e) {
+            response.put("success", false);
+            response.put("message", "Error updating word: " + e.getMessage());
+            return ResponseEntity.badRequest().body(response);
+        }
+    }
+
     @DeleteMapping("/{id}")
     public ResponseEntity<Map<String, Object>> deleteWord(@PathVariable Long id) {
         Map<String, Object> response = new HashMap<>();
